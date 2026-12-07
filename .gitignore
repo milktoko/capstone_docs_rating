@@ -1,0 +1,100 @@
+# 공개 저장소용 .gitignore — 앱을 돌리는 코드만 올립니다.
+# 실제 기록(제목에 개인 이름이 있을 수 있음), 모델 가중치, 문서 원본, 운영 데이터, 내부 평가는 서버에만 둡니다.
+# 원칙: 맨 위는 모두 막고 필요한 것만 하나씩 엽니다. 새 파일·폴더는 여기에 일부러 열어 주기 전까지 올라가지 않습니다.
+# 여는 줄(!)은 맨 끝에 두어 앞의 막는 줄보다 우선하게 합니다.
+
+# ---------- 1. 맨 위: 모두 막기 ----------
+/*
+
+# ---------- 2. 어느 폴더에 있든 막을 것 ----------
+# 문서·표 (실제 심의서·목록·원본 문서)
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.tsv
+*.hwp
+*.hwpx
+*.pdf
+*.doc
+*.docx
+*.ppt
+*.pptx
+# 데이터·모델 (사례 저장소, 가중치, 학습 결과)
+*.sqlite
+*.sqlite3
+*.db
+*.pkl
+*.pickle
+*.joblib
+*.npy
+*.npz
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.onnx
+*.ckpt
+*.h5
+*.parquet
+*.jsonl
+*.json
+# 압축·이미지·영상 (화면 캡처에 실제 기록이 찍힐 수 있음)
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.mp4
+# 비밀·로그
+*.log
+*.token
+*.key
+*.pem
+.env
+.env.*
+password
+# 폴더: 운영 데이터, 모델, 내부 평가, 샘플, 환경·캐시, 도구 설정
+var/
+models/
+reports/
+samples/
+.venv/
+__pycache__/
+*.pyc
+.claude/
+.vscode/
+.idea/
+.DS_Store
+# 내부 데이터로 성능을 재는 스크립트
+/scripts/eval_*.py
+/scripts/disclosure_parity.py
+
+# ---------- 3. 열어 줄 것 (코드만) ----------
+!/.gitignore
+!/.python-version
+!/README.md
+!/pyproject.toml
+!/uv.lock
+!/run.sh
+!/app/
+!/capstone/
+!/scripts/
+!/data/
+# data/: 앱이 실행에 쓰는 규칙·설정 JSON만 (준칙 원문 PDF·심의서 양식 xlsx는 서버에만). 모두 실제 기록이 없는 파일
+/data/*
+!/data/policy.json
+!/data/semantic_rules_v5.json
+!/data/app_rules.json
+# 기록물 평가 AI의 설정값(k, 배율, 검토 기준, 준칙 ID 연결표). 학습되는 부분은 앱이 과거 사례로 만듦
+!/data/records_model.json
+# 공개 재분류: 비공개 세부기준 목록과 근거 주제 규칙
+!/data/disclosure/
+/data/disclosure/*
+!/data/disclosure/criteria_inventory.json
+!/data/disclosure/topic_rules_v11_1.json
+!/data/disclosure/topic_rules_v11_2.json

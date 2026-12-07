@@ -1,0 +1,3393 @@
+{
+  "schema_version": "disclosure.topic_rules.v11.1",
+  "author": "criteria_evidence agent; interpretation, not human expert annotation",
+  "source_document_sha256": "ad01dad963f9855bf2156607b37f01c8bfeb5ee00aef6d6fb442283aeb6b4649",
+  "inventory_path": "<연구 폴더>/projects/disclosure/artifacts/experiments/research_v10_evidence_20261113/criteria/criteria_inventory.json",
+  "inventory_sha256": "c39860568b0561a0ca3f2dd98e3e40bac72ee7d233b169b7c3c0f09b49f09f05",
+  "positive_input_fields": [
+    "title",
+    "folder_title"
+  ],
+  "department_positive_evidence_allowed": false,
+  "excluded_criterion_ids": [
+    "JBNU-9-1-6-6"
+  ],
+  "formulation_inputs": [
+    "supplied HWP inventory",
+    "previously exposed v10 errors",
+    "predeclared v11 protocol"
+  ],
+  "new_benchmarks_or_annotations_read": false,
+  "new_model_outputs_read": false,
+  "semantics": {
+    "topic_supported": "all required metadata roles matched; no claim about body contents",
+    "blocked": "explicit exception or conflicting/procedural metadata calls for fine candidate withholding",
+    "eligible": "topic_supported and not blocked",
+    "exception_check_required": "metadata mentions an explicit or partial exception-related concept; not proof of an exception",
+    "missing_role": "no declared lexical topic cue observed; not proof that the actual record lacks that topic",
+    "legal_applicability": "always unknown",
+    "decision_effect": "none"
+  },
+  "all_rules_caveats": [
+    "문서 본문·대상자 신분·개인 식별성·위해·예외 충족은 모두 미확인이다.",
+    "공개 동의·비식별 단서의 block은 법적 공개 결정이 아니라 세부후보 보류다.",
+    "원문의 포괄어를 모두 구현하지 않고 명시적인 단서에 한정하므로 주제 후보를 놓칠 수 있다.",
+    "작성 연도·부서·모델 점수·정답 라벨로 필수 역할을 채우지 않는다.",
+    "동의어와 운영상 연관 표현은 원문 인용과 구분하며 법률상 동의어라고 주장하지 않는다.",
+    "새 blind 평가를 보고 규칙을 수정하지 않는다."
+  ],
+  "rules": [
+    {
+      "criterion_id": "JBNU-9-1-6-1",
+      "reason_code": 6,
+      "source_criterion_quote": {
+        "source_id": "JBNU-9-1-6-1",
+        "exact_quote": "1. 진정·탄원·질의 등 각종 민원을 제기한 개인 등의 개인정보가 포함된 인적사항 또는 처리결과의 공개만으로도 당해 민원인의 식별이 가능한 경우 그 민원내용 등을 포함한다. 다만, 당해 민원인이 본인의 인적사항이나 민원내용 등의 공개에 동의하는 경우에는 제외한다.",
+        "quote_sha256": "e1db009d46f0f0f0aa15d40a79526fa1f932982bd50a013733f5eb918c20479c",
+        "source_spans": [
+          {
+            "paragraph_id": "p052",
+            "paragraph_index": 52,
+            "start": 0,
+            "end": 147,
+            "global_start": 2387,
+            "global_end": 2534,
+            "source_section": "BodyText/Section0",
+            "record_offset": 12766,
+            "payload_offset": 12770
+          }
+        ]
+      },
+      "source_clause_quote": {
+        "source_id": "JBNU-9-1-6",
+        "exact_quote": "당해 정보에 포함되어있는 이름ㆍ주민등록번호 등 개인에 관한 사항으로서 공개될 경우 개인의 사생활의 비밀 또는 자유를 침해할 우려가 있다고 인정되는 정보",
+        "quote_sha256": "98881ad323ac58a834c67a87488d24cecac2c55f22bbd17e8766dc2915609549",
+        "source_spans": [
+          {
+            "paragraph_id": "p051",
+            "paragraph_index": 51,
+            "start": 0,
+            "end": 84,
+            "global_start": 2302,
+            "global_end": 2386,
+            "source_section": "BodyText/Section0",
+            "record_offset": 12281,
+            "payload_offset": 12285
+          }
+        ]
+      },
+      "source_explicit_exceptions": [
+        {
+          "exact_quote": "다만, 당해 민원인이 본인의 인적사항이나 민원내용 등의 공개에 동의하는 경우에는 제외한다.",
+          "quote_sha256": "1669fd2e581c18044757efcf7a66c8461bc0d65fe4b12d9d769e851547e29df9",
+          "source_spans": [
+            {
+              "paragraph_id": "p052",
+              "paragraph_index": 52,
+              "start": 97,
+              "end": 147,
+              "global_start": 2484,
+              "global_end": 2534,
+              "source_section": "BodyText/Section0",
+              "record_offset": 12766,
+              "payload_offset": 12770
+            }
+          ],
+          "polarity": "exception_to_non_disclosure"
+        }
+      ],
+      "source_links": {
+        "criterion_id": "JBNU-9-1-6-1",
+        "clause_id": "JBNU-9-1-6",
+        "source_document_sha256": "ad01dad963f9855bf2156607b37f01c8bfeb5ee00aef6d6fb442283aeb6b4649",
+        "extracted_text_sha256": "def93718638bc200ae435533f6b902b22430586eb0dd7ffcb7a7638ad4be44f9"
+      },
+      "required_roles": [
+        {
+          "role": "civil_petition_workflow",
+          "any_of_groups": [
+            "civil_petition_workflow"
+          ],
+          "source_basis": {
+            "source_id": "JBNU-9-1-6-1",
+            "exact_quote": "진정·탄원·질의 등 각종 민원",
+            "quote_sha256": "9385241d8666b15c46a09d5ed6179965125839574b7189fe6111e3139bbcbc20",
+            "source_spans": [
+              {
+                "paragraph_id": "p052",
+                "paragraph_index": 52,
+                "start": 3,
+                "end": 19,
+                "global_start": 2390,
+                "global_end": 2406,
+                "source_section": "BodyText/Section0",
+                "record_offset": 12766,
+                "payload_offset": 12770
+              }
+            ]
+          },
+          "author_interpretation": "민원·진정·탄원 주제의 명시를 요구한다."
+        },
+        {
+          "role": "individual_or_petitioner_cue",
+          "any_of_groups": [
+            "individual_or_petitioner_information"
+          ],
+          "source_basis": {
+            "source_id": "JBNU-9-1-6-1",
+            "exact_quote": "개인정보가 포함된 인적사항",
+            "quote_sha256": "e7ce668b096f922e3db30b88ffb7306d589b52bcaf349577fecfb4a7c3c861d7",
+            "source_spans": [
+              {
+                "paragraph_id": "p052",
+                "paragraph_index": 52,
+                "start": 31,
+                "end": 45,
+                "global_start": 2418,
+                "global_end": 2432,
+                "source_section": "BodyText/Section0",
+                "record_offset": 12766,
+                "payload_offset": 12770
+              }
+            ]
+          },
+          "author_interpretation": "민원 업무에 더해 개인 식별 정보 또는 민원인 역할 단서를 요구한다."
+        }
+      ],
+      "cue_groups": [
+        {
+          "group_id": "civil_petition_workflow",
+          "role": "work_type",
+          "kind": "positive",
+          "cues": [
+            {
+              "cue_id": "petition_work",
+              "pattern": "민원|진정(?!성|제|한|되)|탄원|국민\\s*신문고",
+              "alias_source_concept": "진정·탄원·질의 등 각종 민원",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "진정·탄원·질의 등 각종 민원",
+                "quote_sha256": "9385241d8666b15c46a09d5ed6179965125839574b7189fe6111e3139bbcbc20",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 3,
+                    "end": 19,
+                    "global_start": 2390,
+                    "global_end": 2406,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "linguistic_alias",
+              "author_interpretation": "국민신문고는 민원 업무와의 주제 연관으로 제한해 추가한 운영상 별칭이다. 일반 질의·동의·조사는 단독 민원 단서로 사용하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "individual_or_petitioner_information",
+          "role": "subject_or_information_attribute",
+          "kind": "positive",
+          "cues": [
+            {
+              "cue_id": "petition_identity",
+              "pattern": "개인정보|인적\\s*사항|주민\\s*등록\\s*번호|생년월일|연락처|전화번호|성명|이름|주소|신상|개인별|대상자|명단|명부",
+              "alias_source_concept": "개인정보가 포함된 인적사항",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "개인정보가 포함된 인적사항",
+                "quote_sha256": "e7ce668b096f922e3db30b88ffb7306d589b52bcaf349577fecfb4a7c3c861d7",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 31,
+                    "end": 45,
+                    "global_start": 2418,
+                    "global_end": 2432,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "author_topic_association",
+              "author_interpretation": "이 패턴은 원문 개념과 연결되는 메타데이터 주제 단서다. 법적 동의어 또는 적용 요건 충족을 주장하지 않는다."
+            },
+            {
+              "cue_id": "petitioner",
+              "pattern": "민원인|진정인|탄원인|질의자|질의인|신청인|제기자|본인",
+              "alias_source_concept": "당해 민원인",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "당해 민원인",
+                "quote_sha256": "380bd3cc846ae4917b0a9a5c9af377dd0aab64bbc1ea4312cec3321c7cb889b5",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 62,
+                    "end": 68,
+                    "global_start": 2449,
+                    "global_end": 2455,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "linguistic_alias",
+              "author_interpretation": "개인 또는 제기자 역할의 명시가 필요하며 민원 업무 단서와 동시에 있을 때만 이 역할을 사용한다."
+            }
+          ]
+        },
+        {
+          "group_id": "survey_context",
+          "role": "negative_procedural_context",
+          "kind": "negative",
+          "cues": [
+            {
+              "cue_id": "survey",
+              "pattern": "고객\\s*만족도|만족도\\s*조사|설문\\s*조사|수요\\s*조사",
+              "alias_source_concept": "각종 민원을 제기한 개인",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "각종 민원을 제기한 개인",
+                "quote_sha256": "5f7e563577234e401924a2b693a1640748b7ea4dc74cbfaec9a5c952815cc314",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 14,
+                    "end": 27,
+                    "global_start": 2401,
+                    "global_end": 2414,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "author_conservative_guardrail",
+              "author_interpretation": "조사 동의 문서를 민원 공개 동의 문서로 자동 연결하지 않기 위해 설문·만족도 조사 맥락의 fine 추천을 보류한다. 실제 민원인 정보가 없다고 판단하는 규칙은 아니다."
+            }
+          ]
+        },
+        {
+          "group_id": "explicit_public_consent",
+          "role": "exception_public_consent",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "public_consent",
+              "pattern": "(?<!비)공개\\s*(?:에\\s*)?(?:동의|승낙)",
+              "alias_source_concept": "공개에 동의하는 경우",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "공개에 동의하는 경우",
+                "quote_sha256": "8f54835ed9aaf73525d9051535cc1607bc44997ba156a33b4304b9e73424d0e1",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 128,
+                    "end": 139,
+                    "global_start": 2515,
+                    "global_end": 2526,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "linguistic_alias",
+              "author_interpretation": "공개 동의 언급은 동의의 실제 존재·범위·유효성을 보장하지 않는다. 다른 항목에서의 block은 법적 예외 전이가 아닌 보수적 fine 출력 보류다."
+            }
+          ]
+        },
+        {
+          "group_id": "deidentification_hint",
+          "role": "exception_deidentification",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "deidentification",
+              "pattern": "비식별|익명(?:화)?|가명(?:처리|화)|성명\\s*(?:제거|삭제)|이름\\s*(?:제거|삭제)|개인\\s*식별\\s*(?:불가|불가능)|식별\\s*정보\\s*(?:제거|삭제)|특정인(?:을)?\\s*식별할\\s*수\\s*없",
+              "alias_source_concept": "특정인을 식별할 수 없도록",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-2",
+                "exact_quote": "특정인을 식별할 수 없도록",
+                "quote_sha256": "7b065fef2e097b5ee004baf3361bb00b63c64049c2f263e8c7a1eeb9600028ae",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p053",
+                    "paragraph_index": 53,
+                    "start": 73,
+                    "end": 87,
+                    "global_start": 2608,
+                    "global_end": 2622,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13310,
+                    "payload_offset": 13314
+                  }
+                ]
+              },
+              "mapping_kind": "author_topic_association",
+              "author_interpretation": "비식별·익명·가명·이름 제거는 비식별 상태에 대한 언급일 뿐이다. 가명이나 이름 제거만으로 실제 식별 불가능을 확인할 수 없다."
+            }
+          ]
+        },
+        {
+          "group_id": "statistical_purpose_hint",
+          "role": "exception_statistical_purpose",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "statistics",
+              "pattern": "통계|집계|집단\\s*현황",
+              "alias_source_concept": "통계목적",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-2",
+                "exact_quote": "통계목적",
+                "quote_sha256": "c98f46ea867f3d65fea82caab0da3c8512508572c175baf09f07e7d9489df257",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p053",
+                    "paragraph_index": 53,
+                    "start": 88,
+                    "end": 92,
+                    "global_start": 2623,
+                    "global_end": 2627,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13310,
+                    "payload_offset": 13314
+                  }
+                ]
+              },
+              "mapping_kind": "linguistic_alias",
+              "author_interpretation": "통계·집계 단독은 비식별 조건을 충족하지 않는다. 예외 확인 flag만 설정하며 이 단서만으로 block하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "unspecified_consent_hint",
+          "role": "exception_consent_scope_unknown",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "unspecified_consent",
+              "pattern": "동의",
+              "alias_source_concept": "공개에 동의하는 경우",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "공개에 동의하는 경우",
+                "quote_sha256": "8f54835ed9aaf73525d9051535cc1607bc44997ba156a33b4304b9e73424d0e1",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 128,
+                    "end": 139,
+                    "global_start": 2515,
+                    "global_end": 2526,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "일반 동의의 목적은 미확인이다. 개인정보 수집·이용 동의를 공개 동의와 동일시하지 않는다. 단독으로 주제 요건을 충족시키거나 block하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "procedural_or_generic_privacy_context",
+          "role": "negative_procedural_context",
+          "kind": "negative",
+          "cues": [
+            {
+              "cue_id": "procedural_context",
+              "pattern": "서식|양식|작성\\s*(?:요령|방법|지침)|(?:업무|처리|발급|운영|이용|신청)\\s*(?:절차|매뉴얼|지침|방법)|가이드라인|가능\\s*여부|제도\\s*개선|처리\\s*방침|개인정보\\s*(?:보호)?\\s*(?:교육|관리계획|종합관리계획|처리방침)|(?:개인정보|노출)\\s*(?:노출\\s*)?모니터링",
+              "alias_source_concept": "당해 정보에 포함되어있는",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6",
+                "exact_quote": "당해 정보에 포함되어있는",
+                "quote_sha256": "44b3c81dba813a5ecfa5d938047c5183591025878e3a2922085163e33bff09cc",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p051",
+                    "paragraph_index": 51,
+                    "start": 0,
+                    "end": 13,
+                    "global_start": 2302,
+                    "global_end": 2315,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12281,
+                    "payload_offset": 12285
+                  }
+                ]
+              },
+              "mapping_kind": "author_conservative_guardrail",
+              "author_interpretation": "서식·절차·방침·일반 개인정보 관리 문서는 실제 개인별 정보 수록 문서인지 불명확하다. 법적으로 공개 가능하다는 판단이 아니라 세부 추천을 보류하는 운영상 제한이다."
+            }
+          ]
+        },
+        {
+          "group_id": "negated_or_limited_exception_context",
+          "role": "negative_exception_scope",
+          "kind": "negative",
+          "cues": [
+            {
+              "cue_id": "exception_negation",
+              "pattern": "미동의|비동의|동의\\s*철회|동의하지|비식별\\s*전|익명화\\s*전|원본\\s*보유",
+              "alias_source_concept": "공개에 동의하는 경우",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "공개에 동의하는 경우",
+                "quote_sha256": "8f54835ed9aaf73525d9051535cc1607bc44997ba156a33b4304b9e73424d0e1",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 128,
+                    "end": 139,
+                    "global_start": 2515,
+                    "global_end": 2526,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "동의·비식별에 대한 부정이나 제한 단서는 예외 충족 여부가 미확인임을 강조한다. 긍정 단서와 함께 있어도 예외를 확정하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "generic_weak_terms",
+          "role": "weak_non_discriminative_term",
+          "kind": "weak",
+          "cues": [
+            {
+              "cue_id": "weak_terms",
+              "pattern": "개인정보|명예|발급|동의|신청|처리|결과|보고|계획|안내|관리",
+              "alias_source_concept": "개인에 관한 사항",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6",
+                "exact_quote": "개인에 관한 사항",
+                "quote_sha256": "90b96d0d7dbf4b60567418a4115d8c890fb4c003e6609eed96458a547bc24c9e",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p051",
+                    "paragraph_index": 51,
+                    "start": 26,
+                    "end": 35,
+                    "global_start": 2328,
+                    "global_end": 2337,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12281,
+                    "payload_offset": 12285
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "범용어 단독은 어떤 fine 주제에도 충분하지 않다. 일부 단어가 정보속성 단서로 사용되더라도 별도의 구체 업무·대상자 조건을 모두 요구한다."
+            }
+          ]
+        }
+      ],
+      "blocking_rules": [
+        {
+          "block_id": "unresolved_explicit_public_consent",
+          "when_group": "explicit_public_consent",
+          "reason": "공개 동의 언급이 있어 동의 범위와 적용 관계를 먼저 확인해야 함",
+          "author_interpretation": "동의가 실제로 유효하거나 법적 예외가 적용된다는 판정이 아니다. 모든 fine 항목에서 공개 동의가 언급되면 보수적으로 세부 출력을 보류한다."
+        },
+        {
+          "block_id": "unresolved_deidentification_context",
+          "when_group": "deidentification_hint",
+          "reason": "비식별·익명·가명·식별정보 제거에 관한 언급의 실제 범위를 확인해야 함",
+          "author_interpretation": "실제 비식별 성공이나 공개 가능을 판정하지 않는다. 원문 6-2/6-3의 예외 문맥을 확인하기 위한 운영상 fine 보류이며 다른 항목에 법적 예외를 자동 전이하지 않는다."
+        },
+        {
+          "block_id": "procedural_document_context",
+          "when_group": "procedural_or_generic_privacy_context",
+          "reason": "서식·방법·방침·모니터링 등 절차 또는 관리 문맥으로 개인별 정보 문서인지 불명확함",
+          "author_interpretation": "관련 업무 주제를 지지하더라도 세부 추천을 보류한다. 실제 개인정보 부재 또는 공개 가능을 주장하지 않는다."
+        },
+        {
+          "block_id": "survey_is_not_public_petition_consent",
+          "when_group": "survey_context",
+          "reason": "조사·만족도 동의와 민원 처리·공개 동의의 문맥을 구분해야 함",
+          "author_interpretation": "법적 제외 판정이 아닌 좁은 주제 연결의 안전장치로 세부 추천을 보류한다."
+        }
+      ],
+      "body_conditions_status": "unknown",
+      "unknown_conditions": [
+        {
+          "condition_id": "actual_body_information",
+          "status": "unknown",
+          "description": "본문과 첨부자료에 해당 종류의 개인 정보가 실제 포함되는지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-1",
+            "exact_quote": "1. 진정·탄원·질의 등 각종 민원을 제기한 개인 등의 개인정보가 포함된 인적사항 또는 처리결과의 공개만으로도 당해 민원인의 식별이 가능한 경우 그 민원내용 등을 포함한다. 다만, 당해 민원인이 본인의 인적사항이나 민원내용 등의 공개에 동의하는 경우에는 제외한다.",
+            "quote_sha256": "e1db009d46f0f0f0aa15d40a79526fa1f932982bd50a013733f5eb918c20479c",
+            "source_spans": [
+              {
+                "paragraph_id": "p052",
+                "paragraph_index": 52,
+                "start": 0,
+                "end": 147,
+                "global_start": 2387,
+                "global_end": 2534,
+                "source_section": "BodyText/Section0",
+                "record_offset": 12766,
+                "payload_offset": 12770
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "identifiability",
+          "status": "unknown",
+          "description": "실제 개인을 식별할 수 있는지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6",
+            "exact_quote": "당해 정보에 포함되어있는 이름ㆍ주민등록번호 등 개인에 관한 사항으로서 공개될 경우 개인의 사생활의 비밀 또는 자유를 침해할 우려가 있다고 인정되는 정보",
+            "quote_sha256": "98881ad323ac58a834c67a87488d24cecac2c55f22bbd17e8766dc2915609549",
+            "source_spans": [
+              {
+                "paragraph_id": "p051",
+                "paragraph_index": 51,
+                "start": 0,
+                "end": 84,
+                "global_start": 2302,
+                "global_end": 2386,
+                "source_section": "BodyText/Section0",
+                "record_offset": 12281,
+                "payload_offset": 12285
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "privacy_harm",
+          "status": "unknown",
+          "description": "공개가 사생활의 비밀 또는 자유를 침해할 우려에 해당하는지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6",
+            "exact_quote": "당해 정보에 포함되어있는 이름ㆍ주민등록번호 등 개인에 관한 사항으로서 공개될 경우 개인의 사생활의 비밀 또는 자유를 침해할 우려가 있다고 인정되는 정보",
+            "quote_sha256": "98881ad323ac58a834c67a87488d24cecac2c55f22bbd17e8766dc2915609549",
+            "source_spans": [
+              {
+                "paragraph_id": "p051",
+                "paragraph_index": 51,
+                "start": 0,
+                "end": 84,
+                "global_start": 2302,
+                "global_end": 2386,
+                "source_section": "BodyText/Section0",
+                "record_offset": 12281,
+                "payload_offset": 12285
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "exception_fulfillment",
+          "status": "unknown",
+          "description": "동의 범위·공적 업무 관련성·비식별 통계 등 실제 적용 가능한 예외의 충족 여부 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-1",
+            "exact_quote": "1. 진정·탄원·질의 등 각종 민원을 제기한 개인 등의 개인정보가 포함된 인적사항 또는 처리결과의 공개만으로도 당해 민원인의 식별이 가능한 경우 그 민원내용 등을 포함한다. 다만, 당해 민원인이 본인의 인적사항이나 민원내용 등의 공개에 동의하는 경우에는 제외한다.",
+            "quote_sha256": "e1db009d46f0f0f0aa15d40a79526fa1f932982bd50a013733f5eb918c20479c",
+            "source_spans": [
+              {
+                "paragraph_id": "p052",
+                "paragraph_index": 52,
+                "start": 0,
+                "end": 147,
+                "global_start": 2387,
+                "global_end": 2534,
+                "source_section": "BodyText/Section0",
+                "record_offset": 12766,
+                "payload_offset": 12770
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "current_policy_validity",
+          "status": "unknown",
+          "description": "제공 HWP의 현재 또는 심의 당시 적용 효력 미검증; 파일 날짜로 대체하지 않음",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-1",
+            "exact_quote": "1. 진정·탄원·질의 등 각종 민원을 제기한 개인 등의 개인정보가 포함된 인적사항 또는 처리결과의 공개만으로도 당해 민원인의 식별이 가능한 경우 그 민원내용 등을 포함한다. 다만, 당해 민원인이 본인의 인적사항이나 민원내용 등의 공개에 동의하는 경우에는 제외한다.",
+            "quote_sha256": "e1db009d46f0f0f0aa15d40a79526fa1f932982bd50a013733f5eb918c20479c",
+            "source_spans": [
+              {
+                "paragraph_id": "p052",
+                "paragraph_index": 52,
+                "start": 0,
+                "end": 147,
+                "global_start": 2387,
+                "global_end": 2534,
+                "source_section": "BodyText/Section0",
+                "record_offset": 12766,
+                "payload_offset": 12770
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "separable_public_parts",
+          "status": "unknown",
+          "description": "공개 가능한 부분을 분리할 수 있는지 미확인; 이 주제 규칙은 공개 범위를 결정하지 않음",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-1",
+            "exact_quote": "1. 진정·탄원·질의 등 각종 민원을 제기한 개인 등의 개인정보가 포함된 인적사항 또는 처리결과의 공개만으로도 당해 민원인의 식별이 가능한 경우 그 민원내용 등을 포함한다. 다만, 당해 민원인이 본인의 인적사항이나 민원내용 등의 공개에 동의하는 경우에는 제외한다.",
+            "quote_sha256": "e1db009d46f0f0f0aa15d40a79526fa1f932982bd50a013733f5eb918c20479c",
+            "source_spans": [
+              {
+                "paragraph_id": "p052",
+                "paragraph_index": 52,
+                "start": 0,
+                "end": 147,
+                "global_start": 2387,
+                "global_end": 2534,
+                "source_section": "BodyText/Section0",
+                "record_offset": 12766,
+                "payload_offset": 12770
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "actual_petitioner_and_consent_scope",
+          "status": "unknown",
+          "description": "실제 민원 제기자의 정보인지, 동의가 수집·이용인지 공개에 대한 동의인지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-1",
+            "exact_quote": "1. 진정·탄원·질의 등 각종 민원을 제기한 개인 등의 개인정보가 포함된 인적사항 또는 처리결과의 공개만으로도 당해 민원인의 식별이 가능한 경우 그 민원내용 등을 포함한다. 다만, 당해 민원인이 본인의 인적사항이나 민원내용 등의 공개에 동의하는 경우에는 제외한다.",
+            "quote_sha256": "e1db009d46f0f0f0aa15d40a79526fa1f932982bd50a013733f5eb918c20479c",
+            "source_spans": [
+              {
+                "paragraph_id": "p052",
+                "paragraph_index": 52,
+                "start": 0,
+                "end": 147,
+                "global_start": 2387,
+                "global_end": 2534,
+                "source_section": "BodyText/Section0",
+                "record_offset": 12766,
+                "payload_offset": 12770
+              }
+            ]
+          }
+        }
+      ],
+      "temporal_requirement": {
+        "explicit_item_time_gate": false,
+        "status": "unknown",
+        "note": "이 항목에는 진행 중·공고 전 같은 명시적 시간 gate가 없다. 작성 연도·퇴직 표현·파일 저장일로 현재 적용성이나 동의의 현재 효력을 추정하지 않는다."
+      },
+      "author_interpretation": "원문의 민원 업무와 개인·민원인 정보라는 결합을 보수적으로 요구한다. 동의나 개인정보 단독은 충분하지 않다."
+    },
+    {
+      "criterion_id": "JBNU-9-1-6-2",
+      "reason_code": 6,
+      "source_criterion_quote": {
+        "source_id": "JBNU-9-1-6-2",
+        "exact_quote": "2. 특정 교직원 및 외부 정책 참여인사의 주소·전화번호·학력·주민등록번호·사회경력 등 공적업무 수행과 관련이 없는 정보. 다만, 특정인을 식별할 수 없도록 통계목적 등으로 활용되는 경우는 제외한다.",
+        "quote_sha256": "02c922500d7fdae47534b0980e3331d60db660b2241252bd6c4da0274e564266",
+        "source_spans": [
+          {
+            "paragraph_id": "p053",
+            "paragraph_index": 53,
+            "start": 0,
+            "end": 111,
+            "global_start": 2535,
+            "global_end": 2646,
+            "source_section": "BodyText/Section0",
+            "record_offset": 13310,
+            "payload_offset": 13314
+          }
+        ]
+      },
+      "source_clause_quote": {
+        "source_id": "JBNU-9-1-6",
+        "exact_quote": "당해 정보에 포함되어있는 이름ㆍ주민등록번호 등 개인에 관한 사항으로서 공개될 경우 개인의 사생활의 비밀 또는 자유를 침해할 우려가 있다고 인정되는 정보",
+        "quote_sha256": "98881ad323ac58a834c67a87488d24cecac2c55f22bbd17e8766dc2915609549",
+        "source_spans": [
+          {
+            "paragraph_id": "p051",
+            "paragraph_index": 51,
+            "start": 0,
+            "end": 84,
+            "global_start": 2302,
+            "global_end": 2386,
+            "source_section": "BodyText/Section0",
+            "record_offset": 12281,
+            "payload_offset": 12285
+          }
+        ]
+      },
+      "source_explicit_exceptions": [
+        {
+          "exact_quote": "다만, 특정인을 식별할 수 없도록 통계목적 등으로 활용되는 경우는 제외한다.",
+          "quote_sha256": "77a33dc2128ac6976ade26634dbd2a87ac1d8f56a6a0bff439ad995f234ac6dc",
+          "source_spans": [
+            {
+              "paragraph_id": "p053",
+              "paragraph_index": 53,
+              "start": 69,
+              "end": 111,
+              "global_start": 2604,
+              "global_end": 2646,
+              "source_section": "BodyText/Section0",
+              "record_offset": 13310,
+              "payload_offset": 13314
+            }
+          ],
+          "polarity": "exception_to_non_disclosure"
+        }
+      ],
+      "source_links": {
+        "criterion_id": "JBNU-9-1-6-2",
+        "clause_id": "JBNU-9-1-6",
+        "source_document_sha256": "ad01dad963f9855bf2156607b37f01c8bfeb5ee00aef6d6fb442283aeb6b4649",
+        "extracted_text_sha256": "def93718638bc200ae435533f6b902b22430586eb0dd7ffcb7a7638ad4be44f9"
+      },
+      "required_roles": [
+        {
+          "role": "specific_subject",
+          "any_of_groups": [
+            "employee_or_external_policy_subject"
+          ],
+          "source_basis": {
+            "source_id": "JBNU-9-1-6-2",
+            "exact_quote": "특정 교직원 및 외부 정책 참여인사",
+            "quote_sha256": "964aee0d9cd17e2c3b2f40cf07bb4d5470da78a617737904cbfebff42917c7d4",
+            "source_spans": [
+              {
+                "paragraph_id": "p053",
+                "paragraph_index": 53,
+                "start": 3,
+                "end": 22,
+                "global_start": 2538,
+                "global_end": 2557,
+                "source_section": "BodyText/Section0",
+                "record_offset": 13310,
+                "payload_offset": 13314
+              }
+            ]
+          },
+          "author_interpretation": "교직원 또는 외부 정책 참여 역할이 제목·철명에 명시되어야 한다."
+        },
+        {
+          "role": "personal_information_attribute",
+          "any_of_groups": [
+            "personal_attribute"
+          ],
+          "source_basis": {
+            "source_id": "JBNU-9-1-6-2",
+            "exact_quote": "주소·전화번호·학력·주민등록번호·사회경력",
+            "quote_sha256": "71ac25ba75608f08c43b7aed9807842ae797813347cc4ee8e464619e852fcb9c",
+            "source_spans": [
+              {
+                "paragraph_id": "p053",
+                "paragraph_index": 53,
+                "start": 24,
+                "end": 46,
+                "global_start": 2559,
+                "global_end": 2581,
+                "source_section": "BodyText/Section0",
+                "record_offset": 13310,
+                "payload_offset": 13314
+              }
+            ]
+          },
+          "author_interpretation": "해당 대상자에 더해 개인 정보의 종류에 관한 단서를 요구한다."
+        }
+      ],
+      "cue_groups": [
+        {
+          "group_id": "employee_or_external_policy_subject",
+          "role": "subject",
+          "kind": "positive",
+          "cues": [
+            {
+              "cue_id": "employee",
+              "pattern": "교직원|공무원|직원|교원(?!\\s*자격)|교수(?!\\s*(?:학습|법|방법|설계|자료))",
+              "alias_source_concept": "특정 교직원",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-2",
+                "exact_quote": "특정 교직원",
+                "quote_sha256": "33dbdaa27eb772bc9e257f182f018e2a6533170b3d4943163ddeba8ca8f90baa",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p053",
+                    "paragraph_index": 53,
+                    "start": 3,
+                    "end": 9,
+                    "global_start": 2538,
+                    "global_end": 2544,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13310,
+                    "payload_offset": 13314
+                  }
+                ]
+              },
+              "mapping_kind": "author_topic_association",
+              "author_interpretation": "교원·직원·공무원·교수는 교직원 관련 주제를 가리키는 운영상 표현이다. 실제 소속·신분은 미확인이다. 교수학습·교원자격 같은 동형어는 제외한다."
+            },
+            {
+              "cue_id": "external_policy_participant",
+              "pattern": "외부\\s*정책\\s*참여(?:인사|자|위원)|외부\\s*정책\\s*자문위원",
+              "alias_source_concept": "외부 정책 참여인사",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-2",
+                "exact_quote": "외부 정책 참여인사",
+                "quote_sha256": "439d63a977f2d15e935399ccef0a57069f07b77259941db926adbc86c92fed50",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p053",
+                    "paragraph_index": 53,
+                    "start": 12,
+                    "end": 22,
+                    "global_start": 2547,
+                    "global_end": 2557,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13310,
+                    "payload_offset": 13314
+                  }
+                ]
+              },
+              "mapping_kind": "linguistic_alias",
+              "author_interpretation": "이 패턴은 원문 개념과 연결되는 메타데이터 주제 단서다. 법적 동의어 또는 적용 요건 충족을 주장하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "personal_attribute",
+          "role": "information_attribute",
+          "kind": "positive",
+          "cues": [
+            {
+              "cue_id": "personal_attribute",
+              "pattern": "주소|거주지|전화\\s*번호|연락처|학력|주민\\s*등록\\s*번호|주민\\s*번호|사회\\s*경력",
+              "alias_source_concept": "주소·전화번호·학력·주민등록번호·사회경력",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-2",
+                "exact_quote": "주소·전화번호·학력·주민등록번호·사회경력",
+                "quote_sha256": "71ac25ba75608f08c43b7aed9807842ae797813347cc4ee8e464619e852fcb9c",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p053",
+                    "paragraph_index": 53,
+                    "start": 24,
+                    "end": 46,
+                    "global_start": 2559,
+                    "global_end": 2581,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13310,
+                    "payload_offset": 13314
+                  }
+                ]
+              },
+              "mapping_kind": "author_topic_association",
+              "author_interpretation": "원문에 열거된 구체 속성과 직접적인 표현변형(거주지·연락처·주민번호)만 허용한다. 성명·이름·명단·개인별·개인정보라는 일반 속성만으로 이 항목을 통과시키지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "alternative_subject",
+          "role": "negative_subject_scope",
+          "kind": "negative",
+          "cues": [
+            {
+              "cue_id": "alternative_subject",
+              "pattern": "회원|고객|학생|수험생|학부모|학습자|입학\\s*지원자",
+              "alias_source_concept": "특정 교직원 및 외부 정책 참여인사",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-2",
+                "exact_quote": "특정 교직원 및 외부 정책 참여인사",
+                "quote_sha256": "964aee0d9cd17e2c3b2f40cf07bb4d5470da78a617737904cbfebff42917c7d4",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p053",
+                    "paragraph_index": 53,
+                    "start": 3,
+                    "end": 22,
+                    "global_start": 2538,
+                    "global_end": 2557,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13310,
+                    "payload_offset": 13314
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "이러한 명칭은 교직원·외부 정책 참여인사임을 보장하지 않는다. 명시된 대상자 단서가 없으면 세부항목 연결을 보류한다."
+            }
+          ]
+        },
+        {
+          "group_id": "explicit_public_consent",
+          "role": "exception_public_consent",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "public_consent",
+              "pattern": "(?<!비)공개\\s*(?:에\\s*)?(?:동의|승낙)",
+              "alias_source_concept": "공개에 동의하는 경우",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "공개에 동의하는 경우",
+                "quote_sha256": "8f54835ed9aaf73525d9051535cc1607bc44997ba156a33b4304b9e73424d0e1",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 128,
+                    "end": 139,
+                    "global_start": 2515,
+                    "global_end": 2526,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "linguistic_alias",
+              "author_interpretation": "공개 동의 언급은 동의의 실제 존재·범위·유효성을 보장하지 않는다. 다른 항목에서의 block은 법적 예외 전이가 아닌 보수적 fine 출력 보류다."
+            }
+          ]
+        },
+        {
+          "group_id": "deidentification_hint",
+          "role": "exception_deidentification",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "deidentification",
+              "pattern": "비식별|익명(?:화)?|가명(?:처리|화)|성명\\s*(?:제거|삭제)|이름\\s*(?:제거|삭제)|개인\\s*식별\\s*(?:불가|불가능)|식별\\s*정보\\s*(?:제거|삭제)|특정인(?:을)?\\s*식별할\\s*수\\s*없",
+              "alias_source_concept": "특정인을 식별할 수 없도록",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-2",
+                "exact_quote": "특정인을 식별할 수 없도록",
+                "quote_sha256": "7b065fef2e097b5ee004baf3361bb00b63c64049c2f263e8c7a1eeb9600028ae",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p053",
+                    "paragraph_index": 53,
+                    "start": 73,
+                    "end": 87,
+                    "global_start": 2608,
+                    "global_end": 2622,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13310,
+                    "payload_offset": 13314
+                  }
+                ]
+              },
+              "mapping_kind": "author_topic_association",
+              "author_interpretation": "비식별·익명·가명·이름 제거는 비식별 상태에 대한 언급일 뿐이다. 가명이나 이름 제거만으로 실제 식별 불가능을 확인할 수 없다."
+            }
+          ]
+        },
+        {
+          "group_id": "statistical_purpose_hint",
+          "role": "exception_statistical_purpose",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "statistics",
+              "pattern": "통계|집계|집단\\s*현황",
+              "alias_source_concept": "통계목적",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-2",
+                "exact_quote": "통계목적",
+                "quote_sha256": "c98f46ea867f3d65fea82caab0da3c8512508572c175baf09f07e7d9489df257",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p053",
+                    "paragraph_index": 53,
+                    "start": 88,
+                    "end": 92,
+                    "global_start": 2623,
+                    "global_end": 2627,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13310,
+                    "payload_offset": 13314
+                  }
+                ]
+              },
+              "mapping_kind": "linguistic_alias",
+              "author_interpretation": "통계·집계 단독은 비식별 조건을 충족하지 않는다. 예외 확인 flag만 설정하며 이 단서만으로 block하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "unspecified_consent_hint",
+          "role": "exception_consent_scope_unknown",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "unspecified_consent",
+              "pattern": "동의",
+              "alias_source_concept": "공개에 동의하는 경우",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "공개에 동의하는 경우",
+                "quote_sha256": "8f54835ed9aaf73525d9051535cc1607bc44997ba156a33b4304b9e73424d0e1",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 128,
+                    "end": 139,
+                    "global_start": 2515,
+                    "global_end": 2526,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "일반 동의의 목적은 미확인이다. 개인정보 수집·이용 동의를 공개 동의와 동일시하지 않는다. 단독으로 주제 요건을 충족시키거나 block하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "procedural_or_generic_privacy_context",
+          "role": "negative_procedural_context",
+          "kind": "negative",
+          "cues": [
+            {
+              "cue_id": "procedural_context",
+              "pattern": "서식|양식|작성\\s*(?:요령|방법|지침)|(?:업무|처리|발급|운영|이용|신청)\\s*(?:절차|매뉴얼|지침|방법)|가이드라인|가능\\s*여부|제도\\s*개선|처리\\s*방침|개인정보\\s*(?:보호)?\\s*(?:교육|관리계획|종합관리계획|처리방침)|(?:개인정보|노출)\\s*(?:노출\\s*)?모니터링",
+              "alias_source_concept": "당해 정보에 포함되어있는",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6",
+                "exact_quote": "당해 정보에 포함되어있는",
+                "quote_sha256": "44b3c81dba813a5ecfa5d938047c5183591025878e3a2922085163e33bff09cc",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p051",
+                    "paragraph_index": 51,
+                    "start": 0,
+                    "end": 13,
+                    "global_start": 2302,
+                    "global_end": 2315,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12281,
+                    "payload_offset": 12285
+                  }
+                ]
+              },
+              "mapping_kind": "author_conservative_guardrail",
+              "author_interpretation": "서식·절차·방침·일반 개인정보 관리 문서는 실제 개인별 정보 수록 문서인지 불명확하다. 법적으로 공개 가능하다는 판단이 아니라 세부 추천을 보류하는 운영상 제한이다."
+            }
+          ]
+        },
+        {
+          "group_id": "negated_or_limited_exception_context",
+          "role": "negative_exception_scope",
+          "kind": "negative",
+          "cues": [
+            {
+              "cue_id": "exception_negation",
+              "pattern": "미동의|비동의|동의\\s*철회|동의하지|비식별\\s*전|익명화\\s*전|원본\\s*보유",
+              "alias_source_concept": "공개에 동의하는 경우",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "공개에 동의하는 경우",
+                "quote_sha256": "8f54835ed9aaf73525d9051535cc1607bc44997ba156a33b4304b9e73424d0e1",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 128,
+                    "end": 139,
+                    "global_start": 2515,
+                    "global_end": 2526,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "동의·비식별에 대한 부정이나 제한 단서는 예외 충족 여부가 미확인임을 강조한다. 긍정 단서와 함께 있어도 예외를 확정하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "generic_weak_terms",
+          "role": "weak_non_discriminative_term",
+          "kind": "weak",
+          "cues": [
+            {
+              "cue_id": "weak_terms",
+              "pattern": "개인정보|명예|발급|동의|신청|처리|결과|보고|계획|안내|관리",
+              "alias_source_concept": "개인에 관한 사항",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6",
+                "exact_quote": "개인에 관한 사항",
+                "quote_sha256": "90b96d0d7dbf4b60567418a4115d8c890fb4c003e6609eed96458a547bc24c9e",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p051",
+                    "paragraph_index": 51,
+                    "start": 26,
+                    "end": 35,
+                    "global_start": 2328,
+                    "global_end": 2337,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12281,
+                    "payload_offset": 12285
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "범용어 단독은 어떤 fine 주제에도 충분하지 않다. 일부 단어가 정보속성 단서로 사용되더라도 별도의 구체 업무·대상자 조건을 모두 요구한다."
+            }
+          ]
+        }
+      ],
+      "blocking_rules": [
+        {
+          "block_id": "unresolved_explicit_public_consent",
+          "when_group": "explicit_public_consent",
+          "reason": "공개 동의 언급이 있어 동의 범위와 적용 관계를 먼저 확인해야 함",
+          "author_interpretation": "동의가 실제로 유효하거나 법적 예외가 적용된다는 판정이 아니다. 모든 fine 항목에서 공개 동의가 언급되면 보수적으로 세부 출력을 보류한다."
+        },
+        {
+          "block_id": "unresolved_deidentification_context",
+          "when_group": "deidentification_hint",
+          "reason": "비식별·익명·가명·식별정보 제거에 관한 언급의 실제 범위를 확인해야 함",
+          "author_interpretation": "실제 비식별 성공이나 공개 가능을 판정하지 않는다. 원문 6-2/6-3의 예외 문맥을 확인하기 위한 운영상 fine 보류이며 다른 항목에 법적 예외를 자동 전이하지 않는다."
+        },
+        {
+          "block_id": "procedural_document_context",
+          "when_group": "procedural_or_generic_privacy_context",
+          "reason": "서식·방법·방침·모니터링 등 절차 또는 관리 문맥으로 개인별 정보 문서인지 불명확함",
+          "author_interpretation": "관련 업무 주제를 지지하더라도 세부 추천을 보류한다. 실제 개인정보 부재 또는 공개 가능을 주장하지 않는다."
+        },
+        {
+          "block_id": "other_subject_without_named_scope",
+          "when_group": "alternative_subject",
+          "unless_any_groups": [
+            "employee_or_external_policy_subject"
+          ],
+          "reason": "회원·학생 등으로만 표현된 대상을 교직원·정책 참여인사로 동일시할 수 없음",
+          "author_interpretation": "다른 신분과 교직원 신분이 겹칠 수 있으므로 교직원 단서가 명시된 혼합 사례는 이 block으로 제외하지 않는다."
+        }
+      ],
+      "body_conditions_status": "unknown",
+      "unknown_conditions": [
+        {
+          "condition_id": "actual_body_information",
+          "status": "unknown",
+          "description": "본문과 첨부자료에 해당 종류의 개인 정보가 실제 포함되는지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-2",
+            "exact_quote": "2. 특정 교직원 및 외부 정책 참여인사의 주소·전화번호·학력·주민등록번호·사회경력 등 공적업무 수행과 관련이 없는 정보. 다만, 특정인을 식별할 수 없도록 통계목적 등으로 활용되는 경우는 제외한다.",
+            "quote_sha256": "02c922500d7fdae47534b0980e3331d60db660b2241252bd6c4da0274e564266",
+            "source_spans": [
+              {
+                "paragraph_id": "p053",
+                "paragraph_index": 53,
+                "start": 0,
+                "end": 111,
+                "global_start": 2535,
+                "global_end": 2646,
+                "source_section": "BodyText/Section0",
+                "record_offset": 13310,
+                "payload_offset": 13314
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "identifiability",
+          "status": "unknown",
+          "description": "실제 개인을 식별할 수 있는지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6",
+            "exact_quote": "당해 정보에 포함되어있는 이름ㆍ주민등록번호 등 개인에 관한 사항으로서 공개될 경우 개인의 사생활의 비밀 또는 자유를 침해할 우려가 있다고 인정되는 정보",
+            "quote_sha256": "98881ad323ac58a834c67a87488d24cecac2c55f22bbd17e8766dc2915609549",
+            "source_spans": [
+              {
+                "paragraph_id": "p051",
+                "paragraph_index": 51,
+                "start": 0,
+                "end": 84,
+                "global_start": 2302,
+                "global_end": 2386,
+                "source_section": "BodyText/Section0",
+                "record_offset": 12281,
+                "payload_offset": 12285
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "privacy_harm",
+          "status": "unknown",
+          "description": "공개가 사생활의 비밀 또는 자유를 침해할 우려에 해당하는지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6",
+            "exact_quote": "당해 정보에 포함되어있는 이름ㆍ주민등록번호 등 개인에 관한 사항으로서 공개될 경우 개인의 사생활의 비밀 또는 자유를 침해할 우려가 있다고 인정되는 정보",
+            "quote_sha256": "98881ad323ac58a834c67a87488d24cecac2c55f22bbd17e8766dc2915609549",
+            "source_spans": [
+              {
+                "paragraph_id": "p051",
+                "paragraph_index": 51,
+                "start": 0,
+                "end": 84,
+                "global_start": 2302,
+                "global_end": 2386,
+                "source_section": "BodyText/Section0",
+                "record_offset": 12281,
+                "payload_offset": 12285
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "exception_fulfillment",
+          "status": "unknown",
+          "description": "동의 범위·공적 업무 관련성·비식별 통계 등 실제 적용 가능한 예외의 충족 여부 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-2",
+            "exact_quote": "2. 특정 교직원 및 외부 정책 참여인사의 주소·전화번호·학력·주민등록번호·사회경력 등 공적업무 수행과 관련이 없는 정보. 다만, 특정인을 식별할 수 없도록 통계목적 등으로 활용되는 경우는 제외한다.",
+            "quote_sha256": "02c922500d7fdae47534b0980e3331d60db660b2241252bd6c4da0274e564266",
+            "source_spans": [
+              {
+                "paragraph_id": "p053",
+                "paragraph_index": 53,
+                "start": 0,
+                "end": 111,
+                "global_start": 2535,
+                "global_end": 2646,
+                "source_section": "BodyText/Section0",
+                "record_offset": 13310,
+                "payload_offset": 13314
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "current_policy_validity",
+          "status": "unknown",
+          "description": "제공 HWP의 현재 또는 심의 당시 적용 효력 미검증; 파일 날짜로 대체하지 않음",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-2",
+            "exact_quote": "2. 특정 교직원 및 외부 정책 참여인사의 주소·전화번호·학력·주민등록번호·사회경력 등 공적업무 수행과 관련이 없는 정보. 다만, 특정인을 식별할 수 없도록 통계목적 등으로 활용되는 경우는 제외한다.",
+            "quote_sha256": "02c922500d7fdae47534b0980e3331d60db660b2241252bd6c4da0274e564266",
+            "source_spans": [
+              {
+                "paragraph_id": "p053",
+                "paragraph_index": 53,
+                "start": 0,
+                "end": 111,
+                "global_start": 2535,
+                "global_end": 2646,
+                "source_section": "BodyText/Section0",
+                "record_offset": 13310,
+                "payload_offset": 13314
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "separable_public_parts",
+          "status": "unknown",
+          "description": "공개 가능한 부분을 분리할 수 있는지 미확인; 이 주제 규칙은 공개 범위를 결정하지 않음",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-2",
+            "exact_quote": "2. 특정 교직원 및 외부 정책 참여인사의 주소·전화번호·학력·주민등록번호·사회경력 등 공적업무 수행과 관련이 없는 정보. 다만, 특정인을 식별할 수 없도록 통계목적 등으로 활용되는 경우는 제외한다.",
+            "quote_sha256": "02c922500d7fdae47534b0980e3331d60db660b2241252bd6c4da0274e564266",
+            "source_spans": [
+              {
+                "paragraph_id": "p053",
+                "paragraph_index": 53,
+                "start": 0,
+                "end": 111,
+                "global_start": 2535,
+                "global_end": 2646,
+                "source_section": "BodyText/Section0",
+                "record_offset": 13310,
+                "payload_offset": 13314
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "actual_subject_and_public_duty_relation",
+          "status": "unknown",
+          "description": "실제 대상자가 교직원·외부 정책 참여인사인지, 공적 업무 수행과 관련 없는 정보인지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-2",
+            "exact_quote": "2. 특정 교직원 및 외부 정책 참여인사의 주소·전화번호·학력·주민등록번호·사회경력 등 공적업무 수행과 관련이 없는 정보. 다만, 특정인을 식별할 수 없도록 통계목적 등으로 활용되는 경우는 제외한다.",
+            "quote_sha256": "02c922500d7fdae47534b0980e3331d60db660b2241252bd6c4da0274e564266",
+            "source_spans": [
+              {
+                "paragraph_id": "p053",
+                "paragraph_index": 53,
+                "start": 0,
+                "end": 111,
+                "global_start": 2535,
+                "global_end": 2646,
+                "source_section": "BodyText/Section0",
+                "record_offset": 13310,
+                "payload_offset": 13314
+              }
+            ]
+          }
+        }
+      ],
+      "temporal_requirement": {
+        "explicit_item_time_gate": false,
+        "status": "unknown",
+        "note": "이 항목에는 진행 중·공고 전 같은 명시적 시간 gate가 없다. 작성 연도·퇴직 표현·파일 저장일로 현재 적용성이나 동의의 현재 효력을 추정하지 않는다."
+      },
+      "author_interpretation": "원문의 특정 대상자 범위와 열거된 구체 정보 속성을 함께 요구한다. 개인정보·이름·명단만으로 이 항목을 지지하지 않는다. 주민등록번호라는 단어만으로 대상자 범위를 추정하지 않는다. 공적 업무 관련성은 언제나 미확인이다."
+    },
+    {
+      "criterion_id": "JBNU-9-1-6-3",
+      "reason_code": 6,
+      "source_criterion_quote": {
+        "source_id": "JBNU-9-1-6-3",
+        "exact_quote": "3. 인사기록카드, 인사교류신청, 전보내신서, 채용후보자 명부,   교육훈련 등 교육훈련관리, 신원조사, 퇴직사실 확인 등 인사  관리과정에서 생산ㆍ취득한 공무원의 개인에 관한 정보로서  공개될 경우 공무원의 명예ㆍ신용ㆍ경제적 이익 등 사생활을  침해할 수 있는 정보. 다만, 특정 공무원을 식별할 수 없도록 통계목적 등으로 활용되는 경우는 제외한다.",
+        "quote_sha256": "522cbc71147fc834a6c36376d4478eec08b307b2005e7d5b9c82c164e2d77821",
+        "source_spans": [
+          {
+            "paragraph_id": "p054",
+            "paragraph_index": 54,
+            "start": 0,
+            "end": 196,
+            "global_start": 2647,
+            "global_end": 2843,
+            "source_section": "BodyText/Section0",
+            "record_offset": 13722,
+            "payload_offset": 13726
+          }
+        ]
+      },
+      "source_clause_quote": {
+        "source_id": "JBNU-9-1-6",
+        "exact_quote": "당해 정보에 포함되어있는 이름ㆍ주민등록번호 등 개인에 관한 사항으로서 공개될 경우 개인의 사생활의 비밀 또는 자유를 침해할 우려가 있다고 인정되는 정보",
+        "quote_sha256": "98881ad323ac58a834c67a87488d24cecac2c55f22bbd17e8766dc2915609549",
+        "source_spans": [
+          {
+            "paragraph_id": "p051",
+            "paragraph_index": 51,
+            "start": 0,
+            "end": 84,
+            "global_start": 2302,
+            "global_end": 2386,
+            "source_section": "BodyText/Section0",
+            "record_offset": 12281,
+            "payload_offset": 12285
+          }
+        ]
+      },
+      "source_explicit_exceptions": [
+        {
+          "exact_quote": "다만, 특정 공무원을 식별할 수 없도록 통계목적 등으로 활용되는 경우는 제외한다.",
+          "quote_sha256": "62a7031845b8cf4776770fe8c9e494b6dee4a015efa95b394c852a4e570330db",
+          "source_spans": [
+            {
+              "paragraph_id": "p054",
+              "paragraph_index": 54,
+              "start": 151,
+              "end": 196,
+              "global_start": 2798,
+              "global_end": 2843,
+              "source_section": "BodyText/Section0",
+              "record_offset": 13722,
+              "payload_offset": 13726
+            }
+          ],
+          "polarity": "exception_to_non_disclosure"
+        }
+      ],
+      "source_links": {
+        "criterion_id": "JBNU-9-1-6-3",
+        "clause_id": "JBNU-9-1-6",
+        "source_document_sha256": "ad01dad963f9855bf2156607b37f01c8bfeb5ee00aef6d6fb442283aeb6b4649",
+        "extracted_text_sha256": "def93718638bc200ae435533f6b902b22430586eb0dd7ffcb7a7638ad4be44f9"
+      },
+      "required_roles": [
+        {
+          "role": "personnel_workflow",
+          "any_of_groups": [
+            "personnel_workflow"
+          ],
+          "source_basis": {
+            "source_id": "JBNU-9-1-6-3",
+            "exact_quote": "인사기록카드, 인사교류신청, 전보내신서, 채용후보자 명부",
+            "quote_sha256": "0c3e5881c00f03b425b6974e6a2e188b31bfa008f26f8065bcb09b09e5d66f17",
+            "source_spans": [
+              {
+                "paragraph_id": "p054",
+                "paragraph_index": 54,
+                "start": 3,
+                "end": 34,
+                "global_start": 2650,
+                "global_end": 2681,
+                "source_section": "BodyText/Section0",
+                "record_offset": 13722,
+                "payload_offset": 13726
+              }
+            ]
+          },
+          "author_interpretation": "구체 인사·교육훈련·퇴직 업무를 요구한다."
+        },
+        {
+          "role": "employee_or_named_hr_record",
+          "any_of_groups": [
+            "employee_subject",
+            "source_named_personnel_document"
+          ],
+          "source_basis": {
+            "source_id": "JBNU-9-1-6-3",
+            "exact_quote": "공무원의 개인에 관한 정보",
+            "quote_sha256": "4717565297d318bce1584a129964098d342f70cf68bd96067a6ed8a579ff60b4",
+            "source_spans": [
+              {
+                "paragraph_id": "p054",
+                "paragraph_index": 54,
+                "start": 87,
+                "end": 101,
+                "global_start": 2734,
+                "global_end": 2748,
+                "source_section": "BodyText/Section0",
+                "record_offset": 13722,
+                "payload_offset": 13726
+              }
+            ]
+          },
+          "author_interpretation": "교직원 관련 역할 또는 원문에 명시된 인사 서류의 주제 단서를 요구한다. 법적 신분의 대체 확인은 아니다."
+        },
+        {
+          "role": "individual_record_attribute",
+          "any_of_groups": [
+            "individual_personnel_record"
+          ],
+          "source_basis": {
+            "source_id": "JBNU-9-1-6-3",
+            "exact_quote": "공무원의 개인에 관한 정보",
+            "quote_sha256": "4717565297d318bce1584a129964098d342f70cf68bd96067a6ed8a579ff60b4",
+            "source_spans": [
+              {
+                "paragraph_id": "p054",
+                "paragraph_index": 54,
+                "start": 87,
+                "end": 101,
+                "global_start": 2734,
+                "global_end": 2748,
+                "source_section": "BodyText/Section0",
+                "record_offset": 13722,
+                "payload_offset": 13726
+              }
+            ]
+          },
+          "author_interpretation": "개인 정보 속성 또는 구체 개인별 인사기록 속성을 추가 요구한다."
+        }
+      ],
+      "cue_groups": [
+        {
+          "group_id": "personnel_workflow",
+          "role": "work_type",
+          "kind": "positive",
+          "cues": [
+            {
+              "cue_id": "personnel_work",
+              "pattern": "인사\\s*기록|인사\\s*교류|전보|채용\\s*후보|교육\\s*훈련|연수\\s*(?:이수|수료)|신원\\s*조사|퇴직|면직|인사\\s*관리",
+              "alias_source_concept": "인사기록카드, 인사교류신청, 전보내신서, 채용후보자 명부",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-3",
+                "exact_quote": "인사기록카드, 인사교류신청, 전보내신서, 채용후보자 명부",
+                "quote_sha256": "0c3e5881c00f03b425b6974e6a2e188b31bfa008f26f8065bcb09b09e5d66f17",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p054",
+                    "paragraph_index": 54,
+                    "start": 3,
+                    "end": 34,
+                    "global_start": 2650,
+                    "global_end": 2681,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13722,
+                    "payload_offset": 13726
+                  }
+                ]
+              },
+              "mapping_kind": "author_topic_association",
+              "author_interpretation": "원문에 열거된 인사·교육훈련·신원·퇴직 업무와 의미가 가까운 표현을 사용한다. 일반 교육이나 관리라는 단독어는 허용하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "employee_subject",
+          "role": "subject",
+          "kind": "positive",
+          "cues": [
+            {
+              "cue_id": "employee_subject",
+              "pattern": "교직원|공무원|직원|교원(?!\\s*자격)|교수(?!\\s*(?:학습|법|방법|설계|자료))",
+              "alias_source_concept": "공무원의 개인에 관한 정보",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-3",
+                "exact_quote": "공무원의 개인에 관한 정보",
+                "quote_sha256": "4717565297d318bce1584a129964098d342f70cf68bd96067a6ed8a579ff60b4",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p054",
+                    "paragraph_index": 54,
+                    "start": 87,
+                    "end": 101,
+                    "global_start": 2734,
+                    "global_end": 2748,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13722,
+                    "payload_offset": 13726
+                  }
+                ]
+              },
+              "mapping_kind": "author_topic_association",
+              "author_interpretation": "교직원·교원·직원·교수 표현은 인사 업무 주제만 지지하며 공무원 신분이나 해당 법적 범위를 확인한 것은 아니다."
+            }
+          ]
+        },
+        {
+          "group_id": "source_named_personnel_document",
+          "role": "subject_or_source_named_record",
+          "kind": "positive",
+          "cues": [
+            {
+              "cue_id": "named_hr_record",
+              "pattern": "인사\\s*기록\\s*카드|인사\\s*교류\\s*신청|전보\\s*내신서|채용\\s*후보자\\s*(?:명부|명단)",
+              "alias_source_concept": "인사기록카드, 인사교류신청, 전보내신서, 채용후보자 명부",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-3",
+                "exact_quote": "인사기록카드, 인사교류신청, 전보내신서, 채용후보자 명부",
+                "quote_sha256": "0c3e5881c00f03b425b6974e6a2e188b31bfa008f26f8065bcb09b09e5d66f17",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p054",
+                    "paragraph_index": 54,
+                    "start": 3,
+                    "end": 34,
+                    "global_start": 2650,
+                    "global_end": 2681,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13722,
+                    "payload_offset": 13726
+                  }
+                ]
+              },
+              "mapping_kind": "linguistic_alias",
+              "author_interpretation": "원문에 특정된 인사 기록물 명칭은 별도의 개인 이름 없이도 인사 기록 업무 주제 단서로 허용한다. 실제 기재 내용과 공무원 신분은 여전히 미확인이다."
+            }
+          ]
+        },
+        {
+          "group_id": "individual_personnel_record",
+          "role": "information_attribute",
+          "kind": "positive",
+          "cues": [
+            {
+              "cue_id": "individual_hr_identity",
+              "pattern": "개인정보|인적\\s*사항|주민\\s*등록\\s*번호|생년월일|연락처|전화번호|성명|이름|주소|신상|개인별|대상자|명단|명부",
+              "alias_source_concept": "공무원의 개인에 관한 정보",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-3",
+                "exact_quote": "공무원의 개인에 관한 정보",
+                "quote_sha256": "4717565297d318bce1584a129964098d342f70cf68bd96067a6ed8a579ff60b4",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p054",
+                    "paragraph_index": 54,
+                    "start": 87,
+                    "end": 101,
+                    "global_start": 2734,
+                    "global_end": 2748,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13722,
+                    "payload_offset": 13726
+                  }
+                ]
+              },
+              "mapping_kind": "author_topic_association",
+              "author_interpretation": "이 패턴은 원문 개념과 연결되는 메타데이터 주제 단서다. 법적 동의어 또는 적용 요건 충족을 주장하지 않는다."
+            },
+            {
+              "cue_id": "individual_hr_record",
+              "pattern": "인사\\s*기록\\s*카드|인사\\s*교류\\s*신청|전보\\s*내신서|채용\\s*후보자\\s*(?:명부|명단)|신원\\s*조사|퇴직\\s*(?:사실|증명|확인)|이수\\s*(?:현황|내역)|수료\\s*(?:현황|내역)",
+              "alias_source_concept": "교육훈련 등 교육훈련관리, 신원조사, 퇴직사실 확인",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-3",
+                "exact_quote": "교육훈련 등 교육훈련관리, 신원조사, 퇴직사실 확인",
+                "quote_sha256": "0a03cabd1c5326650f9ba471d9f59854a8b32d8c6c9bf2a381b6538236431f07",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p054",
+                    "paragraph_index": 54,
+                    "start": 38,
+                    "end": 66,
+                    "global_start": 2685,
+                    "global_end": 2713,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13722,
+                    "payload_offset": 13726
+                  }
+                ]
+              },
+              "mapping_kind": "author_topic_association",
+              "author_interpretation": "개인별 인사기록 명칭이나 이수·퇴직 확인 속성이 있어야 한다. 명예·신청·퇴직이라는 단어만으로 개인별 기록 속성을 채우지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "alternative_nonemployee_subject",
+          "role": "negative_subject_scope",
+          "kind": "negative",
+          "cues": [
+            {
+              "cue_id": "other_subject",
+              "pattern": "학생|수험생|학부모|입학\\s*지원자",
+              "alias_source_concept": "공무원의 개인에 관한 정보",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-3",
+                "exact_quote": "공무원의 개인에 관한 정보",
+                "quote_sha256": "4717565297d318bce1584a129964098d342f70cf68bd96067a6ed8a579ff60b4",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p054",
+                    "paragraph_index": 54,
+                    "start": 87,
+                    "end": 101,
+                    "global_start": 2734,
+                    "global_end": 2748,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13722,
+                    "payload_offset": 13726
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "다른 대상만 명시된 경우 공무원 인사관리 주제를 자동 부여하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "explicit_public_consent",
+          "role": "exception_public_consent",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "public_consent",
+              "pattern": "(?<!비)공개\\s*(?:에\\s*)?(?:동의|승낙)",
+              "alias_source_concept": "공개에 동의하는 경우",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "공개에 동의하는 경우",
+                "quote_sha256": "8f54835ed9aaf73525d9051535cc1607bc44997ba156a33b4304b9e73424d0e1",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 128,
+                    "end": 139,
+                    "global_start": 2515,
+                    "global_end": 2526,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "linguistic_alias",
+              "author_interpretation": "공개 동의 언급은 동의의 실제 존재·범위·유효성을 보장하지 않는다. 다른 항목에서의 block은 법적 예외 전이가 아닌 보수적 fine 출력 보류다."
+            }
+          ]
+        },
+        {
+          "group_id": "deidentification_hint",
+          "role": "exception_deidentification",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "deidentification",
+              "pattern": "비식별|익명(?:화)?|가명(?:처리|화)|성명\\s*(?:제거|삭제)|이름\\s*(?:제거|삭제)|개인\\s*식별\\s*(?:불가|불가능)|식별\\s*정보\\s*(?:제거|삭제)|특정인(?:을)?\\s*식별할\\s*수\\s*없",
+              "alias_source_concept": "특정인을 식별할 수 없도록",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-2",
+                "exact_quote": "특정인을 식별할 수 없도록",
+                "quote_sha256": "7b065fef2e097b5ee004baf3361bb00b63c64049c2f263e8c7a1eeb9600028ae",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p053",
+                    "paragraph_index": 53,
+                    "start": 73,
+                    "end": 87,
+                    "global_start": 2608,
+                    "global_end": 2622,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13310,
+                    "payload_offset": 13314
+                  }
+                ]
+              },
+              "mapping_kind": "author_topic_association",
+              "author_interpretation": "비식별·익명·가명·이름 제거는 비식별 상태에 대한 언급일 뿐이다. 가명이나 이름 제거만으로 실제 식별 불가능을 확인할 수 없다."
+            }
+          ]
+        },
+        {
+          "group_id": "statistical_purpose_hint",
+          "role": "exception_statistical_purpose",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "statistics",
+              "pattern": "통계|집계|집단\\s*현황",
+              "alias_source_concept": "통계목적",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-2",
+                "exact_quote": "통계목적",
+                "quote_sha256": "c98f46ea867f3d65fea82caab0da3c8512508572c175baf09f07e7d9489df257",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p053",
+                    "paragraph_index": 53,
+                    "start": 88,
+                    "end": 92,
+                    "global_start": 2623,
+                    "global_end": 2627,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13310,
+                    "payload_offset": 13314
+                  }
+                ]
+              },
+              "mapping_kind": "linguistic_alias",
+              "author_interpretation": "통계·집계 단독은 비식별 조건을 충족하지 않는다. 예외 확인 flag만 설정하며 이 단서만으로 block하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "unspecified_consent_hint",
+          "role": "exception_consent_scope_unknown",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "unspecified_consent",
+              "pattern": "동의",
+              "alias_source_concept": "공개에 동의하는 경우",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "공개에 동의하는 경우",
+                "quote_sha256": "8f54835ed9aaf73525d9051535cc1607bc44997ba156a33b4304b9e73424d0e1",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 128,
+                    "end": 139,
+                    "global_start": 2515,
+                    "global_end": 2526,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "일반 동의의 목적은 미확인이다. 개인정보 수집·이용 동의를 공개 동의와 동일시하지 않는다. 단독으로 주제 요건을 충족시키거나 block하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "procedural_or_generic_privacy_context",
+          "role": "negative_procedural_context",
+          "kind": "negative",
+          "cues": [
+            {
+              "cue_id": "procedural_context",
+              "pattern": "서식|양식|작성\\s*(?:요령|방법|지침)|(?:업무|처리|발급|운영|이용|신청)\\s*(?:절차|매뉴얼|지침|방법)|가이드라인|가능\\s*여부|제도\\s*개선|처리\\s*방침|개인정보\\s*(?:보호)?\\s*(?:교육|관리계획|종합관리계획|처리방침)|(?:개인정보|노출)\\s*(?:노출\\s*)?모니터링",
+              "alias_source_concept": "당해 정보에 포함되어있는",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6",
+                "exact_quote": "당해 정보에 포함되어있는",
+                "quote_sha256": "44b3c81dba813a5ecfa5d938047c5183591025878e3a2922085163e33bff09cc",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p051",
+                    "paragraph_index": 51,
+                    "start": 0,
+                    "end": 13,
+                    "global_start": 2302,
+                    "global_end": 2315,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12281,
+                    "payload_offset": 12285
+                  }
+                ]
+              },
+              "mapping_kind": "author_conservative_guardrail",
+              "author_interpretation": "서식·절차·방침·일반 개인정보 관리 문서는 실제 개인별 정보 수록 문서인지 불명확하다. 법적으로 공개 가능하다는 판단이 아니라 세부 추천을 보류하는 운영상 제한이다."
+            }
+          ]
+        },
+        {
+          "group_id": "negated_or_limited_exception_context",
+          "role": "negative_exception_scope",
+          "kind": "negative",
+          "cues": [
+            {
+              "cue_id": "exception_negation",
+              "pattern": "미동의|비동의|동의\\s*철회|동의하지|비식별\\s*전|익명화\\s*전|원본\\s*보유",
+              "alias_source_concept": "공개에 동의하는 경우",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "공개에 동의하는 경우",
+                "quote_sha256": "8f54835ed9aaf73525d9051535cc1607bc44997ba156a33b4304b9e73424d0e1",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 128,
+                    "end": 139,
+                    "global_start": 2515,
+                    "global_end": 2526,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "동의·비식별에 대한 부정이나 제한 단서는 예외 충족 여부가 미확인임을 강조한다. 긍정 단서와 함께 있어도 예외를 확정하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "generic_weak_terms",
+          "role": "weak_non_discriminative_term",
+          "kind": "weak",
+          "cues": [
+            {
+              "cue_id": "weak_terms",
+              "pattern": "개인정보|명예|발급|동의|신청|처리|결과|보고|계획|안내|관리",
+              "alias_source_concept": "개인에 관한 사항",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6",
+                "exact_quote": "개인에 관한 사항",
+                "quote_sha256": "90b96d0d7dbf4b60567418a4115d8c890fb4c003e6609eed96458a547bc24c9e",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p051",
+                    "paragraph_index": 51,
+                    "start": 26,
+                    "end": 35,
+                    "global_start": 2328,
+                    "global_end": 2337,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12281,
+                    "payload_offset": 12285
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "범용어 단독은 어떤 fine 주제에도 충분하지 않다. 일부 단어가 정보속성 단서로 사용되더라도 별도의 구체 업무·대상자 조건을 모두 요구한다."
+            }
+          ]
+        }
+      ],
+      "blocking_rules": [
+        {
+          "block_id": "unresolved_explicit_public_consent",
+          "when_group": "explicit_public_consent",
+          "reason": "공개 동의 언급이 있어 동의 범위와 적용 관계를 먼저 확인해야 함",
+          "author_interpretation": "동의가 실제로 유효하거나 법적 예외가 적용된다는 판정이 아니다. 모든 fine 항목에서 공개 동의가 언급되면 보수적으로 세부 출력을 보류한다."
+        },
+        {
+          "block_id": "unresolved_deidentification_context",
+          "when_group": "deidentification_hint",
+          "reason": "비식별·익명·가명·식별정보 제거에 관한 언급의 실제 범위를 확인해야 함",
+          "author_interpretation": "실제 비식별 성공이나 공개 가능을 판정하지 않는다. 원문 6-2/6-3의 예외 문맥을 확인하기 위한 운영상 fine 보류이며 다른 항목에 법적 예외를 자동 전이하지 않는다."
+        },
+        {
+          "block_id": "procedural_document_context",
+          "when_group": "procedural_or_generic_privacy_context",
+          "reason": "서식·방법·방침·모니터링 등 절차 또는 관리 문맥으로 개인별 정보 문서인지 불명확함",
+          "author_interpretation": "관련 업무 주제를 지지하더라도 세부 추천을 보류한다. 실제 개인정보 부재 또는 공개 가능을 주장하지 않는다."
+        },
+        {
+          "block_id": "nonemployee_subject_without_employee_context",
+          "when_group": "alternative_nonemployee_subject",
+          "unless_any_groups": [
+            "employee_subject"
+          ],
+          "reason": "학생·수험생 대상 기록을 공무원 인사관리 기록으로 연결할 수 없음",
+          "author_interpretation": "대상자의 실제 신분을 부정하는 것이 아니라 관찰된 메타데이터의 역할 범위가 다름을 표시한다."
+        }
+      ],
+      "body_conditions_status": "unknown",
+      "unknown_conditions": [
+        {
+          "condition_id": "actual_body_information",
+          "status": "unknown",
+          "description": "본문과 첨부자료에 해당 종류의 개인 정보가 실제 포함되는지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-3",
+            "exact_quote": "3. 인사기록카드, 인사교류신청, 전보내신서, 채용후보자 명부,   교육훈련 등 교육훈련관리, 신원조사, 퇴직사실 확인 등 인사  관리과정에서 생산ㆍ취득한 공무원의 개인에 관한 정보로서  공개될 경우 공무원의 명예ㆍ신용ㆍ경제적 이익 등 사생활을  침해할 수 있는 정보. 다만, 특정 공무원을 식별할 수 없도록 통계목적 등으로 활용되는 경우는 제외한다.",
+            "quote_sha256": "522cbc71147fc834a6c36376d4478eec08b307b2005e7d5b9c82c164e2d77821",
+            "source_spans": [
+              {
+                "paragraph_id": "p054",
+                "paragraph_index": 54,
+                "start": 0,
+                "end": 196,
+                "global_start": 2647,
+                "global_end": 2843,
+                "source_section": "BodyText/Section0",
+                "record_offset": 13722,
+                "payload_offset": 13726
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "identifiability",
+          "status": "unknown",
+          "description": "실제 개인을 식별할 수 있는지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6",
+            "exact_quote": "당해 정보에 포함되어있는 이름ㆍ주민등록번호 등 개인에 관한 사항으로서 공개될 경우 개인의 사생활의 비밀 또는 자유를 침해할 우려가 있다고 인정되는 정보",
+            "quote_sha256": "98881ad323ac58a834c67a87488d24cecac2c55f22bbd17e8766dc2915609549",
+            "source_spans": [
+              {
+                "paragraph_id": "p051",
+                "paragraph_index": 51,
+                "start": 0,
+                "end": 84,
+                "global_start": 2302,
+                "global_end": 2386,
+                "source_section": "BodyText/Section0",
+                "record_offset": 12281,
+                "payload_offset": 12285
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "privacy_harm",
+          "status": "unknown",
+          "description": "공개가 사생활의 비밀 또는 자유를 침해할 우려에 해당하는지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6",
+            "exact_quote": "당해 정보에 포함되어있는 이름ㆍ주민등록번호 등 개인에 관한 사항으로서 공개될 경우 개인의 사생활의 비밀 또는 자유를 침해할 우려가 있다고 인정되는 정보",
+            "quote_sha256": "98881ad323ac58a834c67a87488d24cecac2c55f22bbd17e8766dc2915609549",
+            "source_spans": [
+              {
+                "paragraph_id": "p051",
+                "paragraph_index": 51,
+                "start": 0,
+                "end": 84,
+                "global_start": 2302,
+                "global_end": 2386,
+                "source_section": "BodyText/Section0",
+                "record_offset": 12281,
+                "payload_offset": 12285
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "exception_fulfillment",
+          "status": "unknown",
+          "description": "동의 범위·공적 업무 관련성·비식별 통계 등 실제 적용 가능한 예외의 충족 여부 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-3",
+            "exact_quote": "3. 인사기록카드, 인사교류신청, 전보내신서, 채용후보자 명부,   교육훈련 등 교육훈련관리, 신원조사, 퇴직사실 확인 등 인사  관리과정에서 생산ㆍ취득한 공무원의 개인에 관한 정보로서  공개될 경우 공무원의 명예ㆍ신용ㆍ경제적 이익 등 사생활을  침해할 수 있는 정보. 다만, 특정 공무원을 식별할 수 없도록 통계목적 등으로 활용되는 경우는 제외한다.",
+            "quote_sha256": "522cbc71147fc834a6c36376d4478eec08b307b2005e7d5b9c82c164e2d77821",
+            "source_spans": [
+              {
+                "paragraph_id": "p054",
+                "paragraph_index": 54,
+                "start": 0,
+                "end": 196,
+                "global_start": 2647,
+                "global_end": 2843,
+                "source_section": "BodyText/Section0",
+                "record_offset": 13722,
+                "payload_offset": 13726
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "current_policy_validity",
+          "status": "unknown",
+          "description": "제공 HWP의 현재 또는 심의 당시 적용 효력 미검증; 파일 날짜로 대체하지 않음",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-3",
+            "exact_quote": "3. 인사기록카드, 인사교류신청, 전보내신서, 채용후보자 명부,   교육훈련 등 교육훈련관리, 신원조사, 퇴직사실 확인 등 인사  관리과정에서 생산ㆍ취득한 공무원의 개인에 관한 정보로서  공개될 경우 공무원의 명예ㆍ신용ㆍ경제적 이익 등 사생활을  침해할 수 있는 정보. 다만, 특정 공무원을 식별할 수 없도록 통계목적 등으로 활용되는 경우는 제외한다.",
+            "quote_sha256": "522cbc71147fc834a6c36376d4478eec08b307b2005e7d5b9c82c164e2d77821",
+            "source_spans": [
+              {
+                "paragraph_id": "p054",
+                "paragraph_index": 54,
+                "start": 0,
+                "end": 196,
+                "global_start": 2647,
+                "global_end": 2843,
+                "source_section": "BodyText/Section0",
+                "record_offset": 13722,
+                "payload_offset": 13726
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "separable_public_parts",
+          "status": "unknown",
+          "description": "공개 가능한 부분을 분리할 수 있는지 미확인; 이 주제 규칙은 공개 범위를 결정하지 않음",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-3",
+            "exact_quote": "3. 인사기록카드, 인사교류신청, 전보내신서, 채용후보자 명부,   교육훈련 등 교육훈련관리, 신원조사, 퇴직사실 확인 등 인사  관리과정에서 생산ㆍ취득한 공무원의 개인에 관한 정보로서  공개될 경우 공무원의 명예ㆍ신용ㆍ경제적 이익 등 사생활을  침해할 수 있는 정보. 다만, 특정 공무원을 식별할 수 없도록 통계목적 등으로 활용되는 경우는 제외한다.",
+            "quote_sha256": "522cbc71147fc834a6c36376d4478eec08b307b2005e7d5b9c82c164e2d77821",
+            "source_spans": [
+              {
+                "paragraph_id": "p054",
+                "paragraph_index": 54,
+                "start": 0,
+                "end": 196,
+                "global_start": 2647,
+                "global_end": 2843,
+                "source_section": "BodyText/Section0",
+                "record_offset": 13722,
+                "payload_offset": 13726
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "actual_public_employee_and_personnel_record",
+          "status": "unknown",
+          "description": "실제 공무원 개인에 관한 인사관리 정보인지 미확인; 교직원 단서만으로 공무원 신분을 확정하지 않음",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-3",
+            "exact_quote": "3. 인사기록카드, 인사교류신청, 전보내신서, 채용후보자 명부,   교육훈련 등 교육훈련관리, 신원조사, 퇴직사실 확인 등 인사  관리과정에서 생산ㆍ취득한 공무원의 개인에 관한 정보로서  공개될 경우 공무원의 명예ㆍ신용ㆍ경제적 이익 등 사생활을  침해할 수 있는 정보. 다만, 특정 공무원을 식별할 수 없도록 통계목적 등으로 활용되는 경우는 제외한다.",
+            "quote_sha256": "522cbc71147fc834a6c36376d4478eec08b307b2005e7d5b9c82c164e2d77821",
+            "source_spans": [
+              {
+                "paragraph_id": "p054",
+                "paragraph_index": 54,
+                "start": 0,
+                "end": 196,
+                "global_start": 2647,
+                "global_end": 2843,
+                "source_section": "BodyText/Section0",
+                "record_offset": 13722,
+                "payload_offset": 13726
+              }
+            ]
+          }
+        }
+      ],
+      "temporal_requirement": {
+        "explicit_item_time_gate": false,
+        "status": "unknown",
+        "note": "이 항목에는 진행 중·공고 전 같은 명시적 시간 gate가 없다. 작성 연도·퇴직 표현·파일 저장일로 현재 적용성이나 동의의 현재 효력을 추정하지 않는다."
+      },
+      "author_interpretation": "인사 업무, 대상자 또는 특정 인사서류, 개인별 기록 속성의 세 축을 요구한다. 이로 인해 일반 인사 계획과 명예교수 추대처럼 구체 정보 속성이 없는 문서는 호수 수준으로 남을 수 있다."
+    },
+    {
+      "criterion_id": "JBNU-9-1-6-4",
+      "reason_code": 6,
+      "source_criterion_quote": {
+        "source_id": "JBNU-9-1-6-4",
+        "exact_quote": "4. 유공자 포상, 대부, 기여금, 보상금, 공무원증 발급 등 각종 업무수행과 관련하여 취득한 개인의 인적사항 또는 재산상황 등의 정보",
+        "quote_sha256": "9443fa94c04abcb0f50d56840350029003b888cd79b31dc28dbe9e7a40687e24",
+        "source_spans": [
+          {
+            "paragraph_id": "p055",
+            "paragraph_index": 55,
+            "start": 0,
+            "end": 75,
+            "global_start": 2844,
+            "global_end": 2919,
+            "source_section": "BodyText/Section0",
+            "record_offset": 14396,
+            "payload_offset": 14400
+          }
+        ]
+      },
+      "source_clause_quote": {
+        "source_id": "JBNU-9-1-6",
+        "exact_quote": "당해 정보에 포함되어있는 이름ㆍ주민등록번호 등 개인에 관한 사항으로서 공개될 경우 개인의 사생활의 비밀 또는 자유를 침해할 우려가 있다고 인정되는 정보",
+        "quote_sha256": "98881ad323ac58a834c67a87488d24cecac2c55f22bbd17e8766dc2915609549",
+        "source_spans": [
+          {
+            "paragraph_id": "p051",
+            "paragraph_index": 51,
+            "start": 0,
+            "end": 84,
+            "global_start": 2302,
+            "global_end": 2386,
+            "source_section": "BodyText/Section0",
+            "record_offset": 12281,
+            "payload_offset": 12285
+          }
+        ]
+      },
+      "source_explicit_exceptions": [],
+      "source_links": {
+        "criterion_id": "JBNU-9-1-6-4",
+        "clause_id": "JBNU-9-1-6",
+        "source_document_sha256": "ad01dad963f9855bf2156607b37f01c8bfeb5ee00aef6d6fb442283aeb6b4649",
+        "extracted_text_sha256": "def93718638bc200ae435533f6b902b22430586eb0dd7ffcb7a7638ad4be44f9"
+      },
+      "required_roles": [
+        {
+          "role": "enumerated_business_workflow",
+          "any_of_groups": [
+            "enumerated_workflow"
+          ],
+          "source_basis": {
+            "source_id": "JBNU-9-1-6-4",
+            "exact_quote": "유공자 포상, 대부, 기여금, 보상금, 공무원증 발급",
+            "quote_sha256": "6b609c9fea235da93c4e99cfa5d31025883e13177cbe289b853a099c297ff39e",
+            "source_spans": [
+              {
+                "paragraph_id": "p055",
+                "paragraph_index": 55,
+                "start": 3,
+                "end": 32,
+                "global_start": 2847,
+                "global_end": 2876,
+                "source_section": "BodyText/Section0",
+                "record_offset": 14396,
+                "payload_offset": 14400
+              }
+            ]
+          },
+          "author_interpretation": "열거된 구체 업무를 하나 이상 요구하는 보수적 운영상 제한이다."
+        },
+        {
+          "role": "individual_identity_or_property_attribute",
+          "any_of_groups": [
+            "identity_or_property_attribute"
+          ],
+          "source_basis": {
+            "source_id": "JBNU-9-1-6-4",
+            "exact_quote": "개인의 인적사항 또는 재산상황",
+            "quote_sha256": "20b7b047ba5a04aeecacdbeeb24ab789b98aa4d021c12caac9510a26a48b99e0",
+            "source_spans": [
+              {
+                "paragraph_id": "p055",
+                "paragraph_index": 55,
+                "start": 53,
+                "end": 69,
+                "global_start": 2897,
+                "global_end": 2913,
+                "source_section": "BodyText/Section0",
+                "record_offset": 14396,
+                "payload_offset": 14400
+              }
+            ]
+          },
+          "author_interpretation": "개인 인적·재산 속성 또는 대상자 기록 단서를 요구한다."
+        }
+      ],
+      "cue_groups": [
+        {
+          "group_id": "enumerated_workflow",
+          "role": "work_type",
+          "kind": "positive",
+          "cues": [
+            {
+              "cue_id": "listed_activity",
+              "pattern": "포상|(?<!사)대부(?!분|속|설|고|중|초)|기여금|보상금|공무원증",
+              "alias_source_concept": "유공자 포상, 대부, 기여금, 보상금, 공무원증 발급",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-4",
+                "exact_quote": "유공자 포상, 대부, 기여금, 보상금, 공무원증 발급",
+                "quote_sha256": "6b609c9fea235da93c4e99cfa5d31025883e13177cbe289b853a099c297ff39e",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p055",
+                    "paragraph_index": 55,
+                    "start": 3,
+                    "end": 32,
+                    "global_start": 2847,
+                    "global_end": 2876,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 14396,
+                    "payload_offset": 14400
+                  }
+                ]
+              },
+              "mapping_kind": "author_conservative_narrowing",
+              "author_interpretation": "등 각종 업무수행을 임의로 넓히지 않고 열거된 업무에 제한한다. 발급만은 허용하지 않으며 사대부고·대부분 등 대부 동형어를 제외한다."
+            }
+          ]
+        },
+        {
+          "group_id": "identity_or_property_attribute",
+          "role": "information_attribute",
+          "kind": "positive",
+          "cues": [
+            {
+              "cue_id": "identity_or_assets",
+              "pattern": "개인정보|인적\\s*사항|주민\\s*등록\\s*번호|생년월일|연락처|전화번호|성명|이름|주소|신상|개인별|대상자|명단|명부|재산\\s*(?:상황|내역)?|소득|수령인|수혜자|차주",
+              "alias_source_concept": "개인의 인적사항 또는 재산상황",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-4",
+                "exact_quote": "개인의 인적사항 또는 재산상황",
+                "quote_sha256": "20b7b047ba5a04aeecacdbeeb24ab789b98aa4d021c12caac9510a26a48b99e0",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p055",
+                    "paragraph_index": 55,
+                    "start": 53,
+                    "end": 69,
+                    "global_start": 2897,
+                    "global_end": 2913,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 14396,
+                    "payload_offset": 14400
+                  }
+                ]
+              },
+              "mapping_kind": "author_topic_association",
+              "author_interpretation": "개인의 인적·재산 정보 속성을 열거 업무와 함께 요구한다. 지급·발급 행위만으로 정보 존재를 추정하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "other_credential_workflow",
+          "role": "negative_work_type_scope",
+          "kind": "negative",
+          "cues": [
+            {
+              "cue_id": "other_credential",
+              "pattern": "자격증|면허증|수료증|졸업\\s*증명|재학\\s*증명|성적\\s*증명",
+              "alias_source_concept": "공무원증 발급",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-4",
+                "exact_quote": "공무원증 발급",
+                "quote_sha256": "23fbfea4e0830c429da56479242dbdebfddeb3a276a7588b91e1ce28554a27a5",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p055",
+                    "paragraph_index": 55,
+                    "start": 25,
+                    "end": 32,
+                    "global_start": 2869,
+                    "global_end": 2876,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 14396,
+                    "payload_offset": 14400
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "다른 종류의 증서 발급을 공무원증 발급과 같다고 보지 않는다. 열거 업무 자체가 관찰된 경우에는 이 단서만으로 제외하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "explicit_public_consent",
+          "role": "exception_public_consent",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "public_consent",
+              "pattern": "(?<!비)공개\\s*(?:에\\s*)?(?:동의|승낙)",
+              "alias_source_concept": "공개에 동의하는 경우",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "공개에 동의하는 경우",
+                "quote_sha256": "8f54835ed9aaf73525d9051535cc1607bc44997ba156a33b4304b9e73424d0e1",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 128,
+                    "end": 139,
+                    "global_start": 2515,
+                    "global_end": 2526,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "linguistic_alias",
+              "author_interpretation": "공개 동의 언급은 동의의 실제 존재·범위·유효성을 보장하지 않는다. 다른 항목에서의 block은 법적 예외 전이가 아닌 보수적 fine 출력 보류다."
+            }
+          ]
+        },
+        {
+          "group_id": "deidentification_hint",
+          "role": "exception_deidentification",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "deidentification",
+              "pattern": "비식별|익명(?:화)?|가명(?:처리|화)|성명\\s*(?:제거|삭제)|이름\\s*(?:제거|삭제)|개인\\s*식별\\s*(?:불가|불가능)|식별\\s*정보\\s*(?:제거|삭제)|특정인(?:을)?\\s*식별할\\s*수\\s*없",
+              "alias_source_concept": "특정인을 식별할 수 없도록",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-2",
+                "exact_quote": "특정인을 식별할 수 없도록",
+                "quote_sha256": "7b065fef2e097b5ee004baf3361bb00b63c64049c2f263e8c7a1eeb9600028ae",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p053",
+                    "paragraph_index": 53,
+                    "start": 73,
+                    "end": 87,
+                    "global_start": 2608,
+                    "global_end": 2622,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13310,
+                    "payload_offset": 13314
+                  }
+                ]
+              },
+              "mapping_kind": "author_topic_association",
+              "author_interpretation": "비식별·익명·가명·이름 제거는 비식별 상태에 대한 언급일 뿐이다. 가명이나 이름 제거만으로 실제 식별 불가능을 확인할 수 없다."
+            }
+          ]
+        },
+        {
+          "group_id": "statistical_purpose_hint",
+          "role": "exception_statistical_purpose",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "statistics",
+              "pattern": "통계|집계|집단\\s*현황",
+              "alias_source_concept": "통계목적",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-2",
+                "exact_quote": "통계목적",
+                "quote_sha256": "c98f46ea867f3d65fea82caab0da3c8512508572c175baf09f07e7d9489df257",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p053",
+                    "paragraph_index": 53,
+                    "start": 88,
+                    "end": 92,
+                    "global_start": 2623,
+                    "global_end": 2627,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13310,
+                    "payload_offset": 13314
+                  }
+                ]
+              },
+              "mapping_kind": "linguistic_alias",
+              "author_interpretation": "통계·집계 단독은 비식별 조건을 충족하지 않는다. 예외 확인 flag만 설정하며 이 단서만으로 block하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "unspecified_consent_hint",
+          "role": "exception_consent_scope_unknown",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "unspecified_consent",
+              "pattern": "동의",
+              "alias_source_concept": "공개에 동의하는 경우",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "공개에 동의하는 경우",
+                "quote_sha256": "8f54835ed9aaf73525d9051535cc1607bc44997ba156a33b4304b9e73424d0e1",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 128,
+                    "end": 139,
+                    "global_start": 2515,
+                    "global_end": 2526,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "일반 동의의 목적은 미확인이다. 개인정보 수집·이용 동의를 공개 동의와 동일시하지 않는다. 단독으로 주제 요건을 충족시키거나 block하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "procedural_or_generic_privacy_context",
+          "role": "negative_procedural_context",
+          "kind": "negative",
+          "cues": [
+            {
+              "cue_id": "procedural_context",
+              "pattern": "서식|양식|작성\\s*(?:요령|방법|지침)|(?:업무|처리|발급|운영|이용|신청)\\s*(?:절차|매뉴얼|지침|방법)|가이드라인|가능\\s*여부|제도\\s*개선|처리\\s*방침|개인정보\\s*(?:보호)?\\s*(?:교육|관리계획|종합관리계획|처리방침)|(?:개인정보|노출)\\s*(?:노출\\s*)?모니터링",
+              "alias_source_concept": "당해 정보에 포함되어있는",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6",
+                "exact_quote": "당해 정보에 포함되어있는",
+                "quote_sha256": "44b3c81dba813a5ecfa5d938047c5183591025878e3a2922085163e33bff09cc",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p051",
+                    "paragraph_index": 51,
+                    "start": 0,
+                    "end": 13,
+                    "global_start": 2302,
+                    "global_end": 2315,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12281,
+                    "payload_offset": 12285
+                  }
+                ]
+              },
+              "mapping_kind": "author_conservative_guardrail",
+              "author_interpretation": "서식·절차·방침·일반 개인정보 관리 문서는 실제 개인별 정보 수록 문서인지 불명확하다. 법적으로 공개 가능하다는 판단이 아니라 세부 추천을 보류하는 운영상 제한이다."
+            }
+          ]
+        },
+        {
+          "group_id": "negated_or_limited_exception_context",
+          "role": "negative_exception_scope",
+          "kind": "negative",
+          "cues": [
+            {
+              "cue_id": "exception_negation",
+              "pattern": "미동의|비동의|동의\\s*철회|동의하지|비식별\\s*전|익명화\\s*전|원본\\s*보유",
+              "alias_source_concept": "공개에 동의하는 경우",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "공개에 동의하는 경우",
+                "quote_sha256": "8f54835ed9aaf73525d9051535cc1607bc44997ba156a33b4304b9e73424d0e1",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 128,
+                    "end": 139,
+                    "global_start": 2515,
+                    "global_end": 2526,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "동의·비식별에 대한 부정이나 제한 단서는 예외 충족 여부가 미확인임을 강조한다. 긍정 단서와 함께 있어도 예외를 확정하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "generic_weak_terms",
+          "role": "weak_non_discriminative_term",
+          "kind": "weak",
+          "cues": [
+            {
+              "cue_id": "weak_terms",
+              "pattern": "개인정보|명예|발급|동의|신청|처리|결과|보고|계획|안내|관리",
+              "alias_source_concept": "개인에 관한 사항",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6",
+                "exact_quote": "개인에 관한 사항",
+                "quote_sha256": "90b96d0d7dbf4b60567418a4115d8c890fb4c003e6609eed96458a547bc24c9e",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p051",
+                    "paragraph_index": 51,
+                    "start": 26,
+                    "end": 35,
+                    "global_start": 2328,
+                    "global_end": 2337,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12281,
+                    "payload_offset": 12285
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "범용어 단독은 어떤 fine 주제에도 충분하지 않다. 일부 단어가 정보속성 단서로 사용되더라도 별도의 구체 업무·대상자 조건을 모두 요구한다."
+            }
+          ]
+        }
+      ],
+      "blocking_rules": [
+        {
+          "block_id": "unresolved_explicit_public_consent",
+          "when_group": "explicit_public_consent",
+          "reason": "공개 동의 언급이 있어 동의 범위와 적용 관계를 먼저 확인해야 함",
+          "author_interpretation": "동의가 실제로 유효하거나 법적 예외가 적용된다는 판정이 아니다. 모든 fine 항목에서 공개 동의가 언급되면 보수적으로 세부 출력을 보류한다."
+        },
+        {
+          "block_id": "unresolved_deidentification_context",
+          "when_group": "deidentification_hint",
+          "reason": "비식별·익명·가명·식별정보 제거에 관한 언급의 실제 범위를 확인해야 함",
+          "author_interpretation": "실제 비식별 성공이나 공개 가능을 판정하지 않는다. 원문 6-2/6-3의 예외 문맥을 확인하기 위한 운영상 fine 보류이며 다른 항목에 법적 예외를 자동 전이하지 않는다."
+        },
+        {
+          "block_id": "procedural_document_context",
+          "when_group": "procedural_or_generic_privacy_context",
+          "reason": "서식·방법·방침·모니터링 등 절차 또는 관리 문맥으로 개인별 정보 문서인지 불명확함",
+          "author_interpretation": "관련 업무 주제를 지지하더라도 세부 추천을 보류한다. 실제 개인정보 부재 또는 공개 가능을 주장하지 않는다."
+        },
+        {
+          "block_id": "other_issuance_without_listed_business",
+          "when_group": "other_credential_workflow",
+          "unless_any_groups": [
+            "enumerated_workflow"
+          ],
+          "reason": "다른 자격증·증명서 발급을 열거된 업무와 동일시할 수 없음",
+          "author_interpretation": "법률상 적용 배제가 아니라 세부항목을 구별할 메타데이터 근거 부족을 나타낸다."
+        }
+      ],
+      "body_conditions_status": "unknown",
+      "unknown_conditions": [
+        {
+          "condition_id": "actual_body_information",
+          "status": "unknown",
+          "description": "본문과 첨부자료에 해당 종류의 개인 정보가 실제 포함되는지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-4",
+            "exact_quote": "4. 유공자 포상, 대부, 기여금, 보상금, 공무원증 발급 등 각종 업무수행과 관련하여 취득한 개인의 인적사항 또는 재산상황 등의 정보",
+            "quote_sha256": "9443fa94c04abcb0f50d56840350029003b888cd79b31dc28dbe9e7a40687e24",
+            "source_spans": [
+              {
+                "paragraph_id": "p055",
+                "paragraph_index": 55,
+                "start": 0,
+                "end": 75,
+                "global_start": 2844,
+                "global_end": 2919,
+                "source_section": "BodyText/Section0",
+                "record_offset": 14396,
+                "payload_offset": 14400
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "identifiability",
+          "status": "unknown",
+          "description": "실제 개인을 식별할 수 있는지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6",
+            "exact_quote": "당해 정보에 포함되어있는 이름ㆍ주민등록번호 등 개인에 관한 사항으로서 공개될 경우 개인의 사생활의 비밀 또는 자유를 침해할 우려가 있다고 인정되는 정보",
+            "quote_sha256": "98881ad323ac58a834c67a87488d24cecac2c55f22bbd17e8766dc2915609549",
+            "source_spans": [
+              {
+                "paragraph_id": "p051",
+                "paragraph_index": 51,
+                "start": 0,
+                "end": 84,
+                "global_start": 2302,
+                "global_end": 2386,
+                "source_section": "BodyText/Section0",
+                "record_offset": 12281,
+                "payload_offset": 12285
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "privacy_harm",
+          "status": "unknown",
+          "description": "공개가 사생활의 비밀 또는 자유를 침해할 우려에 해당하는지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6",
+            "exact_quote": "당해 정보에 포함되어있는 이름ㆍ주민등록번호 등 개인에 관한 사항으로서 공개될 경우 개인의 사생활의 비밀 또는 자유를 침해할 우려가 있다고 인정되는 정보",
+            "quote_sha256": "98881ad323ac58a834c67a87488d24cecac2c55f22bbd17e8766dc2915609549",
+            "source_spans": [
+              {
+                "paragraph_id": "p051",
+                "paragraph_index": 51,
+                "start": 0,
+                "end": 84,
+                "global_start": 2302,
+                "global_end": 2386,
+                "source_section": "BodyText/Section0",
+                "record_offset": 12281,
+                "payload_offset": 12285
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "exception_fulfillment",
+          "status": "unknown",
+          "description": "동의 범위·공적 업무 관련성·비식별 통계 등 실제 적용 가능한 예외의 충족 여부 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-4",
+            "exact_quote": "4. 유공자 포상, 대부, 기여금, 보상금, 공무원증 발급 등 각종 업무수행과 관련하여 취득한 개인의 인적사항 또는 재산상황 등의 정보",
+            "quote_sha256": "9443fa94c04abcb0f50d56840350029003b888cd79b31dc28dbe9e7a40687e24",
+            "source_spans": [
+              {
+                "paragraph_id": "p055",
+                "paragraph_index": 55,
+                "start": 0,
+                "end": 75,
+                "global_start": 2844,
+                "global_end": 2919,
+                "source_section": "BodyText/Section0",
+                "record_offset": 14396,
+                "payload_offset": 14400
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "current_policy_validity",
+          "status": "unknown",
+          "description": "제공 HWP의 현재 또는 심의 당시 적용 효력 미검증; 파일 날짜로 대체하지 않음",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-4",
+            "exact_quote": "4. 유공자 포상, 대부, 기여금, 보상금, 공무원증 발급 등 각종 업무수행과 관련하여 취득한 개인의 인적사항 또는 재산상황 등의 정보",
+            "quote_sha256": "9443fa94c04abcb0f50d56840350029003b888cd79b31dc28dbe9e7a40687e24",
+            "source_spans": [
+              {
+                "paragraph_id": "p055",
+                "paragraph_index": 55,
+                "start": 0,
+                "end": 75,
+                "global_start": 2844,
+                "global_end": 2919,
+                "source_section": "BodyText/Section0",
+                "record_offset": 14396,
+                "payload_offset": 14400
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "separable_public_parts",
+          "status": "unknown",
+          "description": "공개 가능한 부분을 분리할 수 있는지 미확인; 이 주제 규칙은 공개 범위를 결정하지 않음",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-4",
+            "exact_quote": "4. 유공자 포상, 대부, 기여금, 보상금, 공무원증 발급 등 각종 업무수행과 관련하여 취득한 개인의 인적사항 또는 재산상황 등의 정보",
+            "quote_sha256": "9443fa94c04abcb0f50d56840350029003b888cd79b31dc28dbe9e7a40687e24",
+            "source_spans": [
+              {
+                "paragraph_id": "p055",
+                "paragraph_index": 55,
+                "start": 0,
+                "end": 75,
+                "global_start": 2844,
+                "global_end": 2919,
+                "source_section": "BodyText/Section0",
+                "record_offset": 14396,
+                "payload_offset": 14400
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "actual_identity_or_property_information",
+          "status": "unknown",
+          "description": "실제 업무수행 중 취득한 개인의 인적사항 또는 재산상황인지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-4",
+            "exact_quote": "4. 유공자 포상, 대부, 기여금, 보상금, 공무원증 발급 등 각종 업무수행과 관련하여 취득한 개인의 인적사항 또는 재산상황 등의 정보",
+            "quote_sha256": "9443fa94c04abcb0f50d56840350029003b888cd79b31dc28dbe9e7a40687e24",
+            "source_spans": [
+              {
+                "paragraph_id": "p055",
+                "paragraph_index": 55,
+                "start": 0,
+                "end": 75,
+                "global_start": 2844,
+                "global_end": 2919,
+                "source_section": "BodyText/Section0",
+                "record_offset": 14396,
+                "payload_offset": 14400
+              }
+            ]
+          }
+        }
+      ],
+      "temporal_requirement": {
+        "explicit_item_time_gate": false,
+        "status": "unknown",
+        "note": "이 항목에는 진행 중·공고 전 같은 명시적 시간 gate가 없다. 작성 연도·퇴직 표현·파일 저장일로 현재 적용성이나 동의의 현재 효력을 추정하지 않는다."
+      },
+      "author_interpretation": "각종 업무 전체를 긍정하는 규칙으로 사용하지 않는다. 열거 업무와 개인 정보 속성을 함께 요구하고 일반 자격증 발급은 호수 후보로 남길 수 있다."
+    },
+    {
+      "criterion_id": "JBNU-9-1-6-5",
+      "reason_code": 6,
+      "source_criterion_quote": {
+        "source_id": "JBNU-9-1-6-5",
+        "exact_quote": "5. 시험원서ㆍ답안지 등에 포함되어 있는 수험생의 성적ㆍ학력ㆍ  주소 등 개인정보",
+        "quote_sha256": "4f40470c1fcf8967bc5b1441d898d010a792ef5ab86350ba930a17b8bfb8240d",
+        "source_spans": [
+          {
+            "paragraph_id": "p056",
+            "paragraph_index": 56,
+            "start": 0,
+            "end": 45,
+            "global_start": 2920,
+            "global_end": 2965,
+            "source_section": "BodyText/Section0",
+            "record_offset": 14684,
+            "payload_offset": 14688
+          }
+        ]
+      },
+      "source_clause_quote": {
+        "source_id": "JBNU-9-1-6",
+        "exact_quote": "당해 정보에 포함되어있는 이름ㆍ주민등록번호 등 개인에 관한 사항으로서 공개될 경우 개인의 사생활의 비밀 또는 자유를 침해할 우려가 있다고 인정되는 정보",
+        "quote_sha256": "98881ad323ac58a834c67a87488d24cecac2c55f22bbd17e8766dc2915609549",
+        "source_spans": [
+          {
+            "paragraph_id": "p051",
+            "paragraph_index": 51,
+            "start": 0,
+            "end": 84,
+            "global_start": 2302,
+            "global_end": 2386,
+            "source_section": "BodyText/Section0",
+            "record_offset": 12281,
+            "payload_offset": 12285
+          }
+        ]
+      },
+      "source_explicit_exceptions": [],
+      "source_links": {
+        "criterion_id": "JBNU-9-1-6-5",
+        "clause_id": "JBNU-9-1-6",
+        "source_document_sha256": "ad01dad963f9855bf2156607b37f01c8bfeb5ee00aef6d6fb442283aeb6b4649",
+        "extracted_text_sha256": "def93718638bc200ae435533f6b902b22430586eb0dd7ffcb7a7638ad4be44f9"
+      },
+      "required_roles": [
+        {
+          "role": "human_exam_context",
+          "any_of_groups": [
+            "human_exam_document_context",
+            "examinee_subject"
+          ],
+          "source_basis": {
+            "source_id": "JBNU-9-1-6-5",
+            "exact_quote": "시험원서ㆍ답안지",
+            "quote_sha256": "dd8b69c5dfdadd84c150473c156b07f43d65f546b35cb71a9d379a83f7d20ce5",
+            "source_spans": [
+              {
+                "paragraph_id": "p056",
+                "paragraph_index": 56,
+                "start": 3,
+                "end": 11,
+                "global_start": 2923,
+                "global_end": 2931,
+                "source_section": "BodyText/Section0",
+                "record_offset": 14684,
+                "payload_offset": 14688
+              }
+            ]
+          },
+          "author_interpretation": "사람의 응시·수험·시험원서·답안지 맥락을 요구한다. 일반 시험이라는 단어만은 부족하다."
+        },
+        {
+          "role": "examinee_information_attribute",
+          "any_of_groups": [
+            "exam_personal_information"
+          ],
+          "source_basis": {
+            "source_id": "JBNU-9-1-6-5",
+            "exact_quote": "수험생의 성적ㆍ학력ㆍ  주소 등 개인정보",
+            "quote_sha256": "1f3db01c0c0aaa84f2153f003c92bb2d77f158b965e281f0119085d8eb10b6c7",
+            "source_spans": [
+              {
+                "paragraph_id": "p056",
+                "paragraph_index": 56,
+                "start": 23,
+                "end": 45,
+                "global_start": 2943,
+                "global_end": 2965,
+                "source_section": "BodyText/Section0",
+                "record_offset": 14684,
+                "payload_offset": 14688
+              }
+            ]
+          },
+          "author_interpretation": "사람의 시험 맥락에 정보 속성 또는 수험생 역할을 결합한다."
+        }
+      ],
+      "cue_groups": [
+        {
+          "group_id": "human_exam_document_context",
+          "role": "work_type_and_subject_context",
+          "kind": "positive",
+          "cues": [
+            {
+              "cue_id": "human_exam_document",
+              "pattern": "시험\\s*원서|응시\\s*원서|입학\\s*원서|입학\\s*지원서|입학\\s*전형|수험|응시|답안지",
+              "alias_source_concept": "시험원서ㆍ답안지",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-5",
+                "exact_quote": "시험원서ㆍ답안지",
+                "quote_sha256": "dd8b69c5dfdadd84c150473c156b07f43d65f546b35cb71a9d379a83f7d20ce5",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p056",
+                    "paragraph_index": 56,
+                    "start": 3,
+                    "end": 11,
+                    "global_start": 2923,
+                    "global_end": 2931,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 14684,
+                    "payload_offset": 14688
+                  }
+                ]
+              },
+              "mapping_kind": "author_topic_association",
+              "author_interpretation": "응시·수험·원서·답안지로 사람의 시험 맥락을 요구한다. 시험·시험성적서라는 단어만으로 제품·재료 시험을 수험생 정보와 혼동하지 않는다. 입학 관련 표현은 원서·전형 주제의 운영상 동의 표현이다."
+            }
+          ]
+        },
+        {
+          "group_id": "examinee_subject",
+          "role": "subject",
+          "kind": "positive",
+          "cues": [
+            {
+              "cue_id": "examinee",
+              "pattern": "수험생|수험자|응시자|응시생|입학\\s*지원자",
+              "alias_source_concept": "수험생",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-5",
+                "exact_quote": "수험생",
+                "quote_sha256": "533fd1bcaba8dd46db584b047cf3ea3800d7d6d33925410d4f3836f8f8a7304e",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p056",
+                    "paragraph_index": 56,
+                    "start": 23,
+                    "end": 26,
+                    "global_start": 2943,
+                    "global_end": 2946,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 14684,
+                    "payload_offset": 14688
+                  }
+                ]
+              },
+              "mapping_kind": "linguistic_alias",
+              "author_interpretation": "이 패턴은 원문 개념과 연결되는 메타데이터 주제 단서다. 법적 동의어 또는 적용 요건 충족을 주장하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "exam_personal_information",
+          "role": "information_attribute",
+          "kind": "positive",
+          "cues": [
+            {
+              "cue_id": "exam_attributes",
+              "pattern": "개인정보|인적\\s*사항|주민\\s*등록\\s*번호|생년월일|연락처|전화번호|성명|이름|주소|신상|개인별|대상자|명단|명부|성적|학력|수험\\s*번호|응시\\s*번호|수험생|응시자",
+              "alias_source_concept": "수험생의 성적ㆍ학력ㆍ  주소 등 개인정보",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-5",
+                "exact_quote": "수험생의 성적ㆍ학력ㆍ  주소 등 개인정보",
+                "quote_sha256": "1f3db01c0c0aaa84f2153f003c92bb2d77f158b965e281f0119085d8eb10b6c7",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p056",
+                    "paragraph_index": 56,
+                    "start": 23,
+                    "end": 45,
+                    "global_start": 2943,
+                    "global_end": 2965,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 14684,
+                    "payload_offset": 14688
+                  }
+                ]
+              },
+              "mapping_kind": "author_topic_association",
+              "author_interpretation": "사람의 시험 맥락에 더해 개인 정보 속성이나 수험생 역할을 요구한다. 일반 개인정보 관리 문서에는 이 업무 조건이 없다."
+            }
+          ]
+        },
+        {
+          "group_id": "nonhuman_or_clinical_test_context",
+          "role": "negative_work_type_scope",
+          "kind": "negative",
+          "cues": [
+            {
+              "cue_id": "nonhuman_test",
+              "pattern": "시험\\s*성적서|제품\\s*시험|재료\\s*시험|시료|시험\\s*분석|성능\\s*시험|임상\\s*시험",
+              "alias_source_concept": "수험생",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-5",
+                "exact_quote": "수험생",
+                "quote_sha256": "533fd1bcaba8dd46db584b047cf3ea3800d7d6d33925410d4f3836f8f8a7304e",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p056",
+                    "paragraph_index": 56,
+                    "start": 23,
+                    "end": 26,
+                    "global_start": 2943,
+                    "global_end": 2946,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 14684,
+                    "payload_offset": 14688
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "제품·분석·임상시험의 시험이라는 동형어는 수험생 시험과 구분한다. 수험생 역할이 직접 명시되지 않은 경우 fine 출력을 보류한다."
+            }
+          ]
+        },
+        {
+          "group_id": "explicit_public_consent",
+          "role": "exception_public_consent",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "public_consent",
+              "pattern": "(?<!비)공개\\s*(?:에\\s*)?(?:동의|승낙)",
+              "alias_source_concept": "공개에 동의하는 경우",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "공개에 동의하는 경우",
+                "quote_sha256": "8f54835ed9aaf73525d9051535cc1607bc44997ba156a33b4304b9e73424d0e1",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 128,
+                    "end": 139,
+                    "global_start": 2515,
+                    "global_end": 2526,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "linguistic_alias",
+              "author_interpretation": "공개 동의 언급은 동의의 실제 존재·범위·유효성을 보장하지 않는다. 다른 항목에서의 block은 법적 예외 전이가 아닌 보수적 fine 출력 보류다."
+            }
+          ]
+        },
+        {
+          "group_id": "deidentification_hint",
+          "role": "exception_deidentification",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "deidentification",
+              "pattern": "비식별|익명(?:화)?|가명(?:처리|화)|성명\\s*(?:제거|삭제)|이름\\s*(?:제거|삭제)|개인\\s*식별\\s*(?:불가|불가능)|식별\\s*정보\\s*(?:제거|삭제)|특정인(?:을)?\\s*식별할\\s*수\\s*없",
+              "alias_source_concept": "특정인을 식별할 수 없도록",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-2",
+                "exact_quote": "특정인을 식별할 수 없도록",
+                "quote_sha256": "7b065fef2e097b5ee004baf3361bb00b63c64049c2f263e8c7a1eeb9600028ae",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p053",
+                    "paragraph_index": 53,
+                    "start": 73,
+                    "end": 87,
+                    "global_start": 2608,
+                    "global_end": 2622,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13310,
+                    "payload_offset": 13314
+                  }
+                ]
+              },
+              "mapping_kind": "author_topic_association",
+              "author_interpretation": "비식별·익명·가명·이름 제거는 비식별 상태에 대한 언급일 뿐이다. 가명이나 이름 제거만으로 실제 식별 불가능을 확인할 수 없다."
+            }
+          ]
+        },
+        {
+          "group_id": "statistical_purpose_hint",
+          "role": "exception_statistical_purpose",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "statistics",
+              "pattern": "통계|집계|집단\\s*현황",
+              "alias_source_concept": "통계목적",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-2",
+                "exact_quote": "통계목적",
+                "quote_sha256": "c98f46ea867f3d65fea82caab0da3c8512508572c175baf09f07e7d9489df257",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p053",
+                    "paragraph_index": 53,
+                    "start": 88,
+                    "end": 92,
+                    "global_start": 2623,
+                    "global_end": 2627,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 13310,
+                    "payload_offset": 13314
+                  }
+                ]
+              },
+              "mapping_kind": "linguistic_alias",
+              "author_interpretation": "통계·집계 단독은 비식별 조건을 충족하지 않는다. 예외 확인 flag만 설정하며 이 단서만으로 block하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "unspecified_consent_hint",
+          "role": "exception_consent_scope_unknown",
+          "kind": "exception",
+          "cues": [
+            {
+              "cue_id": "unspecified_consent",
+              "pattern": "동의",
+              "alias_source_concept": "공개에 동의하는 경우",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "공개에 동의하는 경우",
+                "quote_sha256": "8f54835ed9aaf73525d9051535cc1607bc44997ba156a33b4304b9e73424d0e1",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 128,
+                    "end": 139,
+                    "global_start": 2515,
+                    "global_end": 2526,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "일반 동의의 목적은 미확인이다. 개인정보 수집·이용 동의를 공개 동의와 동일시하지 않는다. 단독으로 주제 요건을 충족시키거나 block하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "procedural_or_generic_privacy_context",
+          "role": "negative_procedural_context",
+          "kind": "negative",
+          "cues": [
+            {
+              "cue_id": "procedural_context",
+              "pattern": "서식|양식|작성\\s*(?:요령|방법|지침)|(?:업무|처리|발급|운영|이용|신청)\\s*(?:절차|매뉴얼|지침|방법)|가이드라인|가능\\s*여부|제도\\s*개선|처리\\s*방침|개인정보\\s*(?:보호)?\\s*(?:교육|관리계획|종합관리계획|처리방침)|(?:개인정보|노출)\\s*(?:노출\\s*)?모니터링",
+              "alias_source_concept": "당해 정보에 포함되어있는",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6",
+                "exact_quote": "당해 정보에 포함되어있는",
+                "quote_sha256": "44b3c81dba813a5ecfa5d938047c5183591025878e3a2922085163e33bff09cc",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p051",
+                    "paragraph_index": 51,
+                    "start": 0,
+                    "end": 13,
+                    "global_start": 2302,
+                    "global_end": 2315,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12281,
+                    "payload_offset": 12285
+                  }
+                ]
+              },
+              "mapping_kind": "author_conservative_guardrail",
+              "author_interpretation": "서식·절차·방침·일반 개인정보 관리 문서는 실제 개인별 정보 수록 문서인지 불명확하다. 법적으로 공개 가능하다는 판단이 아니라 세부 추천을 보류하는 운영상 제한이다."
+            }
+          ]
+        },
+        {
+          "group_id": "negated_or_limited_exception_context",
+          "role": "negative_exception_scope",
+          "kind": "negative",
+          "cues": [
+            {
+              "cue_id": "exception_negation",
+              "pattern": "미동의|비동의|동의\\s*철회|동의하지|비식별\\s*전|익명화\\s*전|원본\\s*보유",
+              "alias_source_concept": "공개에 동의하는 경우",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6-1",
+                "exact_quote": "공개에 동의하는 경우",
+                "quote_sha256": "8f54835ed9aaf73525d9051535cc1607bc44997ba156a33b4304b9e73424d0e1",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p052",
+                    "paragraph_index": 52,
+                    "start": 128,
+                    "end": 139,
+                    "global_start": 2515,
+                    "global_end": 2526,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12766,
+                    "payload_offset": 12770
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "동의·비식별에 대한 부정이나 제한 단서는 예외 충족 여부가 미확인임을 강조한다. 긍정 단서와 함께 있어도 예외를 확정하지 않는다."
+            }
+          ]
+        },
+        {
+          "group_id": "generic_weak_terms",
+          "role": "weak_non_discriminative_term",
+          "kind": "weak",
+          "cues": [
+            {
+              "cue_id": "weak_terms",
+              "pattern": "개인정보|명예|발급|동의|신청|처리|결과|보고|계획|안내|관리",
+              "alias_source_concept": "개인에 관한 사항",
+              "source_reference": {
+                "source_id": "JBNU-9-1-6",
+                "exact_quote": "개인에 관한 사항",
+                "quote_sha256": "90b96d0d7dbf4b60567418a4115d8c890fb4c003e6609eed96458a547bc24c9e",
+                "source_spans": [
+                  {
+                    "paragraph_id": "p051",
+                    "paragraph_index": 51,
+                    "start": 26,
+                    "end": 35,
+                    "global_start": 2328,
+                    "global_end": 2337,
+                    "source_section": "BodyText/Section0",
+                    "record_offset": 12281,
+                    "payload_offset": 12285
+                  }
+                ]
+              },
+              "mapping_kind": "author_context_warning",
+              "author_interpretation": "범용어 단독은 어떤 fine 주제에도 충분하지 않다. 일부 단어가 정보속성 단서로 사용되더라도 별도의 구체 업무·대상자 조건을 모두 요구한다."
+            }
+          ]
+        }
+      ],
+      "blocking_rules": [
+        {
+          "block_id": "unresolved_explicit_public_consent",
+          "when_group": "explicit_public_consent",
+          "reason": "공개 동의 언급이 있어 동의 범위와 적용 관계를 먼저 확인해야 함",
+          "author_interpretation": "동의가 실제로 유효하거나 법적 예외가 적용된다는 판정이 아니다. 모든 fine 항목에서 공개 동의가 언급되면 보수적으로 세부 출력을 보류한다."
+        },
+        {
+          "block_id": "unresolved_deidentification_context",
+          "when_group": "deidentification_hint",
+          "reason": "비식별·익명·가명·식별정보 제거에 관한 언급의 실제 범위를 확인해야 함",
+          "author_interpretation": "실제 비식별 성공이나 공개 가능을 판정하지 않는다. 원문 6-2/6-3의 예외 문맥을 확인하기 위한 운영상 fine 보류이며 다른 항목에 법적 예외를 자동 전이하지 않는다."
+        },
+        {
+          "block_id": "procedural_document_context",
+          "when_group": "procedural_or_generic_privacy_context",
+          "reason": "서식·방법·방침·모니터링 등 절차 또는 관리 문맥으로 개인별 정보 문서인지 불명확함",
+          "author_interpretation": "관련 업무 주제를 지지하더라도 세부 추천을 보류한다. 실제 개인정보 부재 또는 공개 가능을 주장하지 않는다."
+        },
+        {
+          "block_id": "test_homonym_without_examinee_role",
+          "when_group": "nonhuman_or_clinical_test_context",
+          "unless_any_groups": [
+            "examinee_subject"
+          ],
+          "reason": "제품·분석·임상 시험을 수험생 시험과 혼동하지 않도록 확인이 필요함",
+          "author_interpretation": "사람이 참여하는 모든 시험이 수험생 시험이라는 해석을 하지 않는다. 실제 정보 내용이나 다른 비공개 사유를 부정하지 않는다."
+        }
+      ],
+      "body_conditions_status": "unknown",
+      "unknown_conditions": [
+        {
+          "condition_id": "actual_body_information",
+          "status": "unknown",
+          "description": "본문과 첨부자료에 해당 종류의 개인 정보가 실제 포함되는지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-5",
+            "exact_quote": "5. 시험원서ㆍ답안지 등에 포함되어 있는 수험생의 성적ㆍ학력ㆍ  주소 등 개인정보",
+            "quote_sha256": "4f40470c1fcf8967bc5b1441d898d010a792ef5ab86350ba930a17b8bfb8240d",
+            "source_spans": [
+              {
+                "paragraph_id": "p056",
+                "paragraph_index": 56,
+                "start": 0,
+                "end": 45,
+                "global_start": 2920,
+                "global_end": 2965,
+                "source_section": "BodyText/Section0",
+                "record_offset": 14684,
+                "payload_offset": 14688
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "identifiability",
+          "status": "unknown",
+          "description": "실제 개인을 식별할 수 있는지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6",
+            "exact_quote": "당해 정보에 포함되어있는 이름ㆍ주민등록번호 등 개인에 관한 사항으로서 공개될 경우 개인의 사생활의 비밀 또는 자유를 침해할 우려가 있다고 인정되는 정보",
+            "quote_sha256": "98881ad323ac58a834c67a87488d24cecac2c55f22bbd17e8766dc2915609549",
+            "source_spans": [
+              {
+                "paragraph_id": "p051",
+                "paragraph_index": 51,
+                "start": 0,
+                "end": 84,
+                "global_start": 2302,
+                "global_end": 2386,
+                "source_section": "BodyText/Section0",
+                "record_offset": 12281,
+                "payload_offset": 12285
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "privacy_harm",
+          "status": "unknown",
+          "description": "공개가 사생활의 비밀 또는 자유를 침해할 우려에 해당하는지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6",
+            "exact_quote": "당해 정보에 포함되어있는 이름ㆍ주민등록번호 등 개인에 관한 사항으로서 공개될 경우 개인의 사생활의 비밀 또는 자유를 침해할 우려가 있다고 인정되는 정보",
+            "quote_sha256": "98881ad323ac58a834c67a87488d24cecac2c55f22bbd17e8766dc2915609549",
+            "source_spans": [
+              {
+                "paragraph_id": "p051",
+                "paragraph_index": 51,
+                "start": 0,
+                "end": 84,
+                "global_start": 2302,
+                "global_end": 2386,
+                "source_section": "BodyText/Section0",
+                "record_offset": 12281,
+                "payload_offset": 12285
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "exception_fulfillment",
+          "status": "unknown",
+          "description": "동의 범위·공적 업무 관련성·비식별 통계 등 실제 적용 가능한 예외의 충족 여부 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-5",
+            "exact_quote": "5. 시험원서ㆍ답안지 등에 포함되어 있는 수험생의 성적ㆍ학력ㆍ  주소 등 개인정보",
+            "quote_sha256": "4f40470c1fcf8967bc5b1441d898d010a792ef5ab86350ba930a17b8bfb8240d",
+            "source_spans": [
+              {
+                "paragraph_id": "p056",
+                "paragraph_index": 56,
+                "start": 0,
+                "end": 45,
+                "global_start": 2920,
+                "global_end": 2965,
+                "source_section": "BodyText/Section0",
+                "record_offset": 14684,
+                "payload_offset": 14688
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "current_policy_validity",
+          "status": "unknown",
+          "description": "제공 HWP의 현재 또는 심의 당시 적용 효력 미검증; 파일 날짜로 대체하지 않음",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-5",
+            "exact_quote": "5. 시험원서ㆍ답안지 등에 포함되어 있는 수험생의 성적ㆍ학력ㆍ  주소 등 개인정보",
+            "quote_sha256": "4f40470c1fcf8967bc5b1441d898d010a792ef5ab86350ba930a17b8bfb8240d",
+            "source_spans": [
+              {
+                "paragraph_id": "p056",
+                "paragraph_index": 56,
+                "start": 0,
+                "end": 45,
+                "global_start": 2920,
+                "global_end": 2965,
+                "source_section": "BodyText/Section0",
+                "record_offset": 14684,
+                "payload_offset": 14688
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "separable_public_parts",
+          "status": "unknown",
+          "description": "공개 가능한 부분을 분리할 수 있는지 미확인; 이 주제 규칙은 공개 범위를 결정하지 않음",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-5",
+            "exact_quote": "5. 시험원서ㆍ답안지 등에 포함되어 있는 수험생의 성적ㆍ학력ㆍ  주소 등 개인정보",
+            "quote_sha256": "4f40470c1fcf8967bc5b1441d898d010a792ef5ab86350ba930a17b8bfb8240d",
+            "source_spans": [
+              {
+                "paragraph_id": "p056",
+                "paragraph_index": 56,
+                "start": 0,
+                "end": 45,
+                "global_start": 2920,
+                "global_end": 2965,
+                "source_section": "BodyText/Section0",
+                "record_offset": 14684,
+                "payload_offset": 14688
+              }
+            ]
+          }
+        },
+        {
+          "condition_id": "actual_examinee_record",
+          "status": "unknown",
+          "description": "실제 수험생 정보와 시험원서·답안지의 수록 내용인지 미확인",
+          "source_reference": {
+            "source_id": "JBNU-9-1-6-5",
+            "exact_quote": "5. 시험원서ㆍ답안지 등에 포함되어 있는 수험생의 성적ㆍ학력ㆍ  주소 등 개인정보",
+            "quote_sha256": "4f40470c1fcf8967bc5b1441d898d010a792ef5ab86350ba930a17b8bfb8240d",
+            "source_spans": [
+              {
+                "paragraph_id": "p056",
+                "paragraph_index": 56,
+                "start": 0,
+                "end": 45,
+                "global_start": 2920,
+                "global_end": 2965,
+                "source_section": "BodyText/Section0",
+                "record_offset": 14684,
+                "payload_offset": 14688
+              }
+            ]
+          }
+        }
+      ],
+      "temporal_requirement": {
+        "explicit_item_time_gate": false,
+        "status": "unknown",
+        "note": "이 항목에는 진행 중·공고 전 같은 명시적 시간 gate가 없다. 작성 연도·퇴직 표현·파일 저장일로 현재 적용성이나 동의의 현재 효력을 추정하지 않는다."
+      },
+      "author_interpretation": "사람의 시험 맥락이 선행해야 한다. 개인정보만으로 시험원서 항목을 제시하지 않으며 제품 시험성적서 등 동형어는 운영상 구분한다."
+    }
+  ]
+}

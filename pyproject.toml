@@ -1,0 +1,49 @@
+[project]
+name = "records-appraisal-web"
+version = "1.0.0"
+description = "기록물 평가 AI 도우미: 과거 심의회 결정 kNN으로 기록물평가심의서 판정을 돕는 웹 서비스"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+# Pinned to the versions the service was verified with. scikit-learn/numpy must match models/bundle.joblib,
+# which was pickled with them.
+dependencies = [
+    "fastapi==0.118.0",
+    "uvicorn==0.54.0",
+    "python-multipart==0.0.33",
+    "pydantic==2.14.2",
+    "numpy==2.5.3",
+    "scipy==1.18.1",
+    "scikit-learn==1.9.1",
+    "joblib==1.6.0",
+    "openpyxl==3.1.5",
+    "sentence-transformers==6.1.0",
+    "transformers==5.18.0",
+    "rhwp-python==0.8.1",  # 공개재분류 기준서를 한글(HWPX)로 검사·저장·미리보기
+    "xlrd==2.0.2",  # 기록물관리시스템 원본 목록(예전 엑셀 .xls) 읽기
+    "defusedxml==0.7.1",  # openpyxl이 올라온 엑셀의 XML을 안전하게 읽음(XML 폭탄·외부 개체 차단)
+]
+
+# torch comes from the PyTorch index: pick one with `uv sync --extra cu130` (NVIDIA driver 580+) or `--extra cpu`.
+[project.optional-dependencies]
+cu130 = ["torch==2.14.1"]
+cpu = ["torch==2.14.1"]
+
+[tool.uv]
+package = false  # an application run from this folder (python -m app.main), not an installable library
+conflicts = [[{ extra = "cu130" }, { extra = "cpu" }]]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu130", extra = "cu130" },
+    { index = "pytorch-cpu", extra = "cpu" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

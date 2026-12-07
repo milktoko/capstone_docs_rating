@@ -1,0 +1,2439 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>공개 재분류 · AI와 규칙기반 기록물의 기록물 평가 자동화 구현</title>
+<link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/ui.css">
+<style>
+/* 공개 재분류 only: 근거 후보 (총칙 원문 · 세부항목 규칙), 사유(호) 고르기, 세부기준 카드, 기준서, 부서 시트 묶기 */
+.dec.d-rv{color:var(--warn)}
+.readerr.out>summary{color:var(--warn)}  /* rows left out on purpose (not 재분류 대상), not read errors */
+blockquote.src{margin:6px 0 0;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:8px 10px;font-size:13.5px;background:var(--panel)}
+blockquote.src .lab{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:2px}
+.gates{margin-top:6px}
+.gate{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;font-size:13px;padding:6px 0;border-top:1px solid var(--line)}
+.gate:first-child{border-top:0}
+.codes{display:flex;flex-wrap:wrap;gap:6px}.codes label{display:inline-flex;align-items:center;gap:4px;font-weight:400;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:13px;background:var(--panel)}
+.codes input{width:auto}
+.ccard{border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+.ccard .items{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.icard{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.icard.child{margin-left:22px}
+.icard.focus,.ccard.focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+details.more summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);margin-top:10px}
+.stdgroup{font-weight:700;margin:18px 0 6px}
+.stdtable{display:grid;grid-template-columns:150px minmax(0,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.stdtable>.lab{background:var(--soft);padding:8px 10px;font-size:13px;font-weight:600;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px;justify-content:center}
+.stdtable>.lab.edited span::after{content:' · 고침';color:var(--accent);font-weight:600}
+.stdtable>.lab a{font-weight:400;font-size:12px}
+.stdtable>.val{border-bottom:1px solid var(--line);min-width:0}
+.stdtable>.lab:nth-last-child(2),.stdtable>.val:last-child{border-bottom:0}
+.stdtable .val input,.stdtable .val textarea{border:0;border-radius:0;padding:8px 10px;background:transparent}
+.stdtable .typeline{padding:8px 10px;font-size:13px;line-height:1.8}
+.typerow{display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:8px;align-items:start;margin-bottom:8px}
+.typerow.t4{grid-template-columns:150px minmax(0,1fr) 190px auto}
+.typehead{margin-bottom:4px;font-size:12.5px}
+.tynav button{flex-direction:column;align-items:flex-start;gap:1px}.tynav button b{font-weight:inherit}
+.tysel{padding:4px 6px;font-size:13px;max-width:11em}
+.tymarks{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}
+.tyfold{cursor:pointer}.tyfold:hover .tyname{color:var(--accent);text-decoration:underline}
+.tyname{all:unset;cursor:pointer;font-weight:600;display:inline-flex;gap:6px;align-items:baseline}
+.tyname::before{content:'▸';color:var(--muted);font-size:11px;width:10px}.tyname[aria-expanded="true"]::before{content:'▾'}
+.tyname:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.tyfold .hint{padding-left:16px}
+.tydock{position:sticky;bottom:0;z-index:3;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.tydock .batchbar{border-bottom:0}.tydock .batchbar:empty{display:none}.tydock .batchbar select{width:auto;max-width:14em}
+.tydock .goodbox,.tydock .err{margin:0;border-radius:0;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.dlfacts{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 12px;font-size:14px;margin:0 0 12px}.dlfacts dt{color:var(--muted)}.dlfacts dd{margin:0}
+@media (max-width:700px){.stdtable,.typerow,.typerow.t4{grid-template-columns:1fr}.typehead{display:none}.stdtable>.lab{border-bottom:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"><h1>AI와 규칙기반 기록물의 기록물 평가 자동화 구현</h1><span class="badge hidden" id="modelBadge"></span>
+    <div class="switch" role="group" aria-label="기능 바꾸기"><a href="/">기록물 평가</a><a href="/disclosure/" class="on" aria-current="page">공개 재분류</a></div>
+    <form method="post" action="/logout" style="margin:0"><button class="btn ghost small">로그아웃</button></form></div>
+  <nav>
+    <button data-tab="batch" class="on">목록 일괄 판정</button>
+    <button data-tab="history">작업 기록</button>
+    <button data-tab="cases">과거 기록 저장소</button>
+    <button data-tab="criteria">세부기준 보기</button>
+    <button data-tab="guide">사용 안내</button>
+  </nav>
+</header>
+<main class="wide">
+<section id="tab-batch">
+  <details class="panel upload" id="uploadBox" open>
+    <summary><h2>원본 목록 올려 판정하기</h2><button type="button" class="help" data-help="g-upload" aria-label="설명 보기" title="설명 보기">?</button></summary>
+    <div class="steps">
+      <div class="step"><span class="no">1</span><div>
+        <h4>원본 목록 고르기</h4>
+        <div class="drop" id="drop"><b>기록물관리시스템에서 받은 원본 목록을 끌어다 놓거나 눌러서 고르기</b><br><span class="hint">'조건별검색(기록물건)' 목록 그대로 · 예전 엑셀(.xls)도 됩니다</span></div>
+        <input type="file" id="file" accept=".xls,.xlsx,.xlsm,.csv" class="hidden">
+        <div class="row" style="margin-top:8px;gap:8px">
+          <span id="fileName" class="hint">선택한 파일 없음</span>
+          <span class="row" style="margin-left:auto;gap:6px">
+            <a class="btn ghost small" href="/api/disclosure/template" download>빈 양식 받기</a>
+            <a class="btn ghost small hidden" id="sampleLink" href="/api/disclosure/samples/sample_original_60.xlsx" download>연습용 샘플</a>
+          </span>
+        </div>
+        <details class="formrules" id="formRules"><summary>올릴 파일 양식 보기 (머리글 11칸 · 필수 4칸)</summary>
+          <div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>머리글</th><th>필수</th><th>예시</th><th>쓰는 곳</th><th>판정에서 빼는 행</th></tr></thead><tbody id="formRuleRows"></tbody></table></div>
+          <p class="hint" style="margin:6px 0 0">머리글 11칸은 모두 있어야 합니다(순서는 달라도 됩니다). 필수 칸이 비어 있는 행은 판정에서 뺍니다. 대상목록·의견서·심의서는 판정에 받지 않습니다.</p>
+        </details>
+        <div id="b-check"></div>
+      </div></div>
+      <div class="step"><span class="no">2</span><div>
+        <h4>판정 조건 <button type="button" class="help" data-help="g-options" aria-label="설명 보기" title="설명 보기">?</button></h4>
+        <div class="row">
+          <label class="hint" for="b-year">평가연도</label><input id="b-year" type="number" min="2000" max="2100" style="width:100px">
+          <label class="hint" for="b-criteria">적용 세부기준</label><select id="b-criteria" style="width:auto;max-width:min(380px,100%)"><option value="">평가연도에 시행 중인 판</option></select>
+        </div>
+        <p class="hint" id="b-plan" style="margin:6px 0 0"></p>
+      </div></div>
+      <div class="step"><span class="no">3</span><div>
+        <button class="btn" id="batchBtn" disabled>판정 시작</button>
+        <div id="batchErr"></div>
+      </div></div>
+    </div>
+  </details>
+  <div id="jobView"></div>
+</section>
+
+<section id="tab-history" class="hidden">
+  <div class="panel">
+    <h2>작업 기록 <button type="button" class="help" data-help="g-history" aria-label="설명 보기" title="설명 보기">?</button></h2>
+    <p class="sub">올린 원본 목록과 판정·확인 결과입니다. 직접 지우기 전까지 보관됩니다.</p>
+    <div id="historyList"></div>
+  </div>
+</section>
+
+<section id="tab-cases" class="hidden">
+  <div class="panel">
+    <h2>과거 기록 저장소 <button type="button" class="help" data-help="g-cases" aria-label="설명 보기" title="설명 보기">?</button></h2>
+    <p class="sub">재분류가 끝난 해의 전문요원 최종 공개구분입니다. 판정 화면의 "비슷한 과거 기록"은 평가연도보다 앞선 해의 기록만 보여 줍니다.</p>
+    <div id="caseYears"><p class="hint">불러오는 중…</p></div>
+  </div>
+  <div class="panel">
+    <h3>심의 결과 올리기 (작업 없이) <button type="button" class="help" data-help="g-yearend" aria-label="설명 보기" title="설명 보기">?</button></h3>
+    <p class="sub" style="margin-bottom:10px">전문요원 의견(공개여부·비공개호수)까지 적힌 최종 심의서·의견서를 올려 주세요. 이 도우미로 판정한 목록이면 결과 화면의 단계 줄 ⑤에서 올리는 것이 편합니다(그 작업과 비교도 보여 줌). 여기서는 지난 해 심의서처럼 작업이 없는 것을 연도만 정해 올립니다.</p>
+    <div class="drop" id="caseDrop"><b>최종 심의서 엑셀(.xls·.xlsx)·CSV 파일을 끌어다 놓거나 눌러서 고르기</b></div>
+    <input type="file" id="caseFile" accept=".xls,.xlsx,.xlsm,.csv" class="hidden">
+    <div class="row" style="margin-top:8px;gap:8px">
+      <span id="caseFileName" class="hint">선택한 파일 없음</span>
+      <span class="row" style="margin-left:auto;gap:8px">
+        <label class="hint" for="caseYear">재분류 연도</label><input id="caseYear" type="number" min="2000" max="2100" style="width:100px">
+        <button class="btn ghost small" id="casePreviewBtn">미리 보기</button>
+      </span>
+    </div>
+    <div id="caseMsg"></div>
+  </div>
+  <div class="panel"><h3>등록 출처</h3><div id="caseSources"></div></div>
+</section>
+
+<section id="tab-criteria" class="hidden">
+  <div class="panel">
+    <h2>비공개 대상정보 세부기준 <button type="button" class="help" data-help="g-criteria" aria-label="설명 보기" title="설명 보기">?</button></h2>
+    <p class="sub">평가연도에 시행 중인 판으로 판정합니다. 고치면 새 판으로 저장되고, 지난 판도 남습니다.</p>
+    <div id="criteriaTools"></div>
+    <div id="criteriaView" style="margin-top:12px"><p class="hint">불러오는 중…</p></div>
+  </div>
+</section>
+
+<section id="tab-guide" class="hidden">
+  <div class="docs">
+    <aside class="dside">
+      <input id="gSearch" type="search" placeholder="안내에서 찾기" aria-label="사용 안내에서 찾기">
+      <select id="gSelect" aria-label="사용 안내 쪽 고르기"></select>
+      <div class="dnav" role="navigation" aria-label="사용 안내 차례">
+        <span class="grp">시작하기</span>
+        <a href="#" data-goto="g-start">처음이라면</a>
+        <a href="#" data-goto="g-upload">원본 목록 올리기</a>
+        <a href="#" data-goto="g-options">판정 조건</a>
+        <span class="grp">결과 보기</span>
+        <a href="#" data-goto="g-summary">결과 위쪽 읽기</a>
+        <a href="#" data-goto="g-marks">표 읽는 법</a>
+        <a href="#" data-goto="g-tags">제목 단어로 모아 보기</a>
+        <a href="#" data-goto="g-detail">오른쪽 기록 카드</a>
+        <span class="grp">확인하기</span>
+        <a href="#" data-goto="g-types">유형 확정</a>
+        <a href="#" data-goto="g-review">한 건씩 확인</a>
+        <a href="#" data-goto="g-batch">여러 건 한꺼번에</a>
+        <a href="#" data-goto="g-download">심의서(최종) 내려받기</a>
+        <a href="#" data-goto="g-standard">기준서 작성</a>
+        <span class="grp">해마다</span>
+        <a href="#" data-goto="g-yearend">심의 결과 올리기</a>
+        <a href="#" data-goto="g-history">작업 기록</a>
+        <a href="#" data-goto="g-cases">과거 기록 저장소</a>
+        <a href="#" data-goto="g-criteria">세부기준 판</a>
+        <span class="grp">꼭 알아 둘 것</span>
+        <a href="#" data-goto="g-limits">한계</a>
+        <a href="#" data-goto="g-data">데이터 처리</a>
+        <p class="none hidden" id="gNone">찾는 말이 들어 있는 쪽이 없습니다.</p>
+      </div>
+    </aside>
+    <div class="dmain">
+
+      <article class="gpage" id="g-start">
+        <p class="crumb">시작하기</p>
+        <h1>처음이라면</h1>
+        <p class="lead">이 도우미는 기록물관리시스템에서 받은 <b>비공개 기록물 원본 목록</b>을 읽고, 기록마다 <b>비공개 추천</b>인지 <b>검토 필요</b>인지 알려 줍니다. 공개·부분공개는 AI가 정하지 않습니다.</p>
+        <div class="callout warn"><span class="ct">꼭 기억해 주세요</span>최종 공개구분은 반드시 사람이 정합니다. 비공개 추천도 본문을 보고 확인해 주세요. AI가 얼마나 맞히는지는 <a href="#" data-goto="g-limits">한계</a>에 있습니다.</div>
+
+        <h2>여섯 단계로 끝내기</h2>
+        <ol class="vsteps">
+          <li><b class="st">원본 목록 올리기</b>기록물관리시스템에서 내려받은 목록(예: 2016년 생산 비전자기록물 목록(원본).xls)을 그대로 끌어다 놓습니다. 판정하기 전에 양식부터 검사합니다. <a href="#" data-goto="g-upload">원본 목록 올리기 →</a></li>
+          <li><b class="st">판정 시작</b>평가연도(재분류하는 해)가 맞는지 보고 <b>판정 시작</b>을 누릅니다. 2만 건이면 1~2분 걸립니다. <a href="#" data-goto="g-options">판정 조건 →</a></li>
+          <li><b class="st">유형 확정</b>기록마다 기록물 유형(감사·민원·소송, 계약·회계 …)을 정합니다. 자동 제안이 들어 있으니 <b>유형 확인 필요</b>로 표시된 것부터 보고 고친 뒤 확정합니다. <a href="#" data-goto="g-types">유형 확정 →</a></li>
+          <li><b class="st">검토 필요부터 보기</b>결과 위쪽의 <b>검토 필요</b>를 누르면 사람이 공개구분을 정해야 할 기록만 남습니다. <a href="#" data-goto="g-review">한 건씩 확인 →</a></li>
+          <li><b class="st">확정 후보는 한꺼번에</b>AI가 비공개를 추천하고 사유(호)도 찾은 기록은 제목을 훑어본 뒤 모아서 한 번에 확정합니다. <a href="#" data-goto="g-batch">여러 건 한꺼번에 →</a></li>
+          <li><b class="st">심의서(최종) 내려받기</b>확인한 공개구분이 전문요원 의견 칸에 들어간 심의서를 받습니다. <a href="#" data-goto="g-download">심의서(최종) 내려받기 →</a></li>
+        </ol>
+
+        <h2>재분류가 끝나면</h2>
+        <p>최종 공개구분까지 적힌 <b>최종 심의서</b>를 그 작업의 단계 줄 ⑤ <b>심의 결과 올리기</b>로 올려 주세요. 과거 기록 저장소에 들어가 다음 해 판정부터 "비슷한 과거 기록"에 나오고, 최종 결과와 AI 판단·확인한 공개구분이 어디서 달랐는지 바로 보여 줍니다.</p>
+        <p><a href="#" data-goto="g-yearend">심의 결과 올리기 →</a></p>
+
+        <h2>지금 어디까지 했는지</h2>
+        <p>결과 화면 맨 위의 <b>단계 줄</b>(판정 → 유형 확정 → 확인 → 심의서(최종) → 심의 결과)과 <b>작업 기록</b>의 진행 칸이 지금 할 일과 단추를 보여 줍니다. <a href="#" data-goto="g-stages">단계 줄 →</a></p>
+
+        <h2>연습해 보기</h2>
+        <p id="gSampleOn" class="hidden"><a href="/api/disclosure/samples/sample_original_60.xlsx" download>연습용 원본 목록(<span data-sample="production_year">2016</span>년 생산 <span data-sample="rows">62</span>건)</a>을 평가연도 <b data-sample="year">2024</b>로 판정해 보세요. 그중 <span data-sample="blank_department">2</span>건은 생산부서가 비어 있어서 검사에서 빠지는 것을 볼 수 있습니다.</p>
+        <p id="gSampleOn2" class="hidden">확인을 마치고 받은 심의서(최종)를 <a href="/api/disclosure/samples/sample_final_60.xlsx" download>정답 파일(실제 <span data-sample="year">2024</span>년 최종 공개구분 <span data-sample="records">60</span>건)</a>과 나란히 열어 보면 AI가 어디서 맞고 어디서 틀리는지 볼 수 있습니다.</p>
+        <p id="gSampleOff">연습용 샘플은 과거 기록 저장소의 기록으로 만듭니다. 저장소에 기록이 아직 없어 만들지 못했습니다. 최종 심의서를 먼저 등록해 주세요.</p>
+
+        <h2>화면의 ? 단추</h2>
+        <p>화면 곳곳의 <span class="help">?</span>를 누르면 그 부분 설명이 작은 창으로 열립니다. 이 안내와 같은 내용입니다.</p>
+      </article>
+
+      <article class="gpage" id="g-upload">
+        <p class="crumb">시작하기</p>
+        <h1>원본 목록 올리기</h1>
+        <p class="lead">기록물관리시스템의 <b>조건별검색(기록물건)</b>에서 내려받은 목록을 고치지 말고 그대로 올립니다. 판정하기 전에 양식을 먼저 검사해 보여 줍니다.</p>
+
+        <h2>올릴 수 있는 파일</h2>
+        <ul>
+          <li>예전 엑셀(.xls) 그대로, 엑셀(.xlsx), CSV</li>
+          <li>최대 30MB, 30,000건</li>
+        </ul>
+        <div class="callout tip"><span class="ct">팁</span>다른 곳의 목록을 옮겨 적어야 하면 <b>빈 양식 받기</b>로 받은 파일에 적어 주세요. 머리글과 시트 이름이 원본과 같습니다.</div>
+
+        <h2>머리글 11칸</h2>
+        <p>아래 11칸이 모두 있어야 합니다. 순서는 달라도 되지만 이름은 같아야 합니다.</p>
+        <p>그중 <b style="color:var(--bad)">필수 4칸</b>(건등록번호 · 건제목 · 생산부서 · 공개여부)은 값도 있어야 합니다. 비어 있거나 공개여부가 '비공개'가 아닌 행은 판정에서 뺍니다(아래 "판정에서 빼는 행"). 빈 양식에서는 필수 칸 머리글이 빨간 글씨입니다.</p>
+        <div class="gtable"><table>
+          <thead><tr><th>머리글</th><th>쓰는 곳</th></tr></thead>
+          <tbody>
+            <tr><td>철제목 · 건제목 · 생산부서 · 전자여부</td><td>AI가 판단에 보는 네 칸입니다. 심의서에도 그대로 옮깁니다.</td></tr>
+            <tr><td>순번 · 건등록번호 · 생산일자 · 공개여부</td><td>심의서의 일련번호 · 문서번호 · 생산일자 · 공개구분 칸이 됩니다.</td></tr>
+            <tr><td>철분류번호 · 유형구분 · 생산시스템</td><td>쓰지 않습니다. 칸만 있으면 됩니다.</td></tr>
+          </tbody></table></div>
+
+        <h2>받지 않는 파일</h2>
+        <p>공개재분류 대상목록(부서별·유형별 분류), 의견서, 심의서는 판정에 받지 않습니다. 올리면 원본 목록을 올려 달라고 안내합니다.</p>
+        <p>재분류가 끝난 최종 심의서는 <a href="#" data-goto="g-yearend">과거 기록 저장소</a>에 등록합니다.</p>
+
+        <h2>판정에서 빼는 행</h2>
+        <p>재분류 대상이 아닌 행은 판정과 심의서에서 뺍니다. 검사 결과에 이유별 건수가 나오고, 누르면 어떤 행인지 보입니다.</p>
+        <div class="gtable"><table>
+          <thead><tr><th>이유</th><th>설명</th></tr></thead>
+          <tbody>
+            <tr><td>생산부서 빈칸</td><td>심의서의 부서 시트를 정할 수 없습니다. 2024년 심의서(최종)도 2016년 원본 20,532건 가운데 생산부서가 빈 1,052건을 뺐습니다.</td></tr>
+            <tr><td>공개여부가 '비공개'가 아님</td><td>이미 공개인 기록은 재분류 대상이 아닙니다.</td></tr>
+            <tr><td>건제목 · 건등록번호 빈칸</td><td>무엇인지 알 수 없거나 심의서의 문서번호를 적을 수 없습니다.</td></tr>
+            <tr><td>건등록번호 중복</td><td>앞에 같은 번호가 있으면 한 번만 판정합니다.</td></tr>
+          </tbody></table></div>
+
+        <h2>확인할 점</h2>
+        <p>판정은 하지만 한번 봐 달라는 알림입니다.</p>
+        <ul>
+          <li>생산일자의 연도가 파일 이름의 생산연도(예: "2016년 생산")와 다른 기록</li>
+          <li>생산일자가 비었거나 날짜가 아닌 기록</li>
+          <li>전자여부가 '전자'·'비전자'가 아닌 기록</li>
+        </ul>
+      </article>
+
+      <article class="gpage" id="g-options">
+        <p class="crumb">시작하기</p>
+        <h1>판정 조건</h1>
+        <p class="lead">대부분은 기본값 그대로 두고 <b>판정 시작</b>을 누르면 됩니다. 평가연도만 맞는지 확인해 주세요.</p>
+
+        <h2>평가연도</h2>
+        <p>공개 재분류를 <b>하는 해</b>입니다. 2024년에 2016년 생산 기록을 재분류했다면 평가연도는 2024입니다.</p>
+        <p>파일 이름의 "2016년 생산"은 생산연도라서 평가연도와 다릅니다. 검사 결과에 생산연도가 따로 나옵니다.</p>
+        <p>평가연도에 따라 두 가지가 정해집니다.</p>
+        <ul>
+          <li>"비슷한 과거 기록"은 <b>평가연도보다 앞선 해</b>의 재분류 결과만 보여 줍니다.</li>
+          <li>세부기준은 평가연도에 시행 중인 판을 씁니다.</li>
+        </ul>
+        <p>내려받는 심의서의 파일 이름도 평가연도를 따릅니다(예: 2024년도 비공개 기록물 공개재분류 심의서(최종).xlsx).</p>
+
+        <h2>적용 세부기준</h2>
+        <p>기본값은 평가연도에 시행 중인 판입니다. 다른 판으로 시험해 보고 싶을 때만 바꿉니다.</p>
+
+        <h2>걸리는 시간</h2>
+        <p>GPU 서버에서 2만 건이 1~2분 걸립니다. 창을 닫아도 서버에서 계속 진행되며, <b>작업 기록</b>에서 다시 열 수 있습니다.</p>
+      </article>
+
+      <article class="gpage" id="g-summary">
+        <p class="crumb">결과 보기</p>
+        <h1>결과 위쪽 읽기</h1>
+        <p class="lead">판정이 끝나면 표 위에 단계 줄과 보기 단추가 나옵니다. 숫자는 모두 <b>건</b>, 곧 목록의 한 줄입니다.</p>
+
+        <figure class="figure"><div class="frame" aria-hidden="true">
+          <ol class="stages one" style="margin-top:0;--n:5"><li class="stage done"><span class="sn">1</span><div class="sb"><b>판정 <span class="okmark">✓</span></b><span class="ss">2,000건 · 11. 23. 07:56</span></div></li>
+            <li class="stage done"><span class="sn">2</span><div class="sb"><b>유형 확정 <span class="okmark">✓</span></b><span class="ss">11-26 10:12 확정</span><span class="btn small ghost">유형별 보기</span></div></li>
+            <li class="stage now"><span class="sn">3</span><div class="sb"><b>확인</b><span class="ss">30 / 2,000건 · 1.5%</span><div class="mbar"><div style="width:2%"></div></div><span class="btn small">남은 1,970건 확인</span></div></li>
+            <li class="stage"><span class="sn">4</span><div class="sb"><b>심의서(최종)</b><span class="ss">아직 받지 않았습니다</span><span class="btn small ghost">지금 받기</span></div></li>
+            <li class="stage"><span class="sn">5</span><div class="sb"><b>심의 결과</b><span class="ss">심의서를 받은 뒤에 올립니다</span><span class="btn small ghost">심의 결과 올리기</span></div></li></ol>
+          <div class="views" style="margin-top:10px"><span class="callno">2</span><span class="view on"><span class="vl">전체</span><span class="n">2,000</span></span><span class="view"><span class="vl">남은 것</span><span class="n">1,970</span></span><span class="view"><span class="vl">확인한 것</span><span class="n">30</span></span><span class="view"><span class="vl"><i class="dot warn"></i>검토 필요</span><span class="n">1,200</span></span><span class="view"><span class="vl"><i class="dot good"></i>확정 후보</span><span class="n">700</span></span></div>
+        </div><figcaption>원본 목록을 판정한 뒤 표 위쪽. ①이 단계 줄입니다. 숫자는 지어낸 것입니다.</figcaption></figure>
+
+        <section id="g-stages">
+          <h2><span class="callno">1</span>단계 줄</h2>
+          <p>한 작업이 <b>판정 → 유형 확정 → 확인 → 심의서(최종) → 심의 결과</b> 가운데 어디까지 왔는지 보여 줍니다. 지금 할 단계는 파란 배경이고, 그 단계의 단추를 누르면 됩니다.</p>
+          <div class="gtable"><table>
+            <thead><tr><th>단계</th><th>보이는 것과 단추</th></tr></thead>
+            <tbody>
+              <tr><td><b>② 유형 확정</b></td><td>기록마다 기록물 유형을 정하고 확정합니다(<a href="#" data-goto="g-types">유형 확정</a>). 순서를 안내할 뿐이라 확정 전에도 확인을 시작할 수 있습니다.</td></tr>
+              <tr><td><b>③ 확인</b></td><td>사람이 확정하거나 다른 결정으로 바꾼 수입니다. <b>남은 ○건 확인</b>을 누르면 아직 확인하지 않은 기록만 남습니다.</td></tr>
+              <tr><td><b>④ 심의서(최종)</b></td><td>심의서(최종)를 받은 때를 보여 줍니다. 받은 뒤에 확인 내용을 바꾸면 "받은 뒤 ○건이 바뀌었습니다"가 나오니 <b>다시 받기</b>를 눌러 주세요. 확인을 다 하기 전에도 <b>지금 받기</b>로 받을 수 있습니다(미확인 기록은 전문요원 의견 칸이 빈칸).</td></tr>
+              <tr><td><b>⑤ 심의 결과</b></td><td>재분류가 끝나면 최종 심의서를 올립니다(<a href="#" data-goto="g-yearend">심의 결과 올리기</a>). 올린 뒤에는 <b>결과 비교</b>로 최종 공개구분과 AI 판단·확인한 공개구분이 어디서 달랐는지 봅니다.</td></tr>
+            </tbody></table></div>
+          <p>작업 기록의 <b>진행</b> 칸도 같은 단계와 다음 단추를 보여 줍니다.</p>
+        </section>
+
+        <h2><span class="callno">2</span>보기 단추</h2>
+        <p>누르면 아래 표가 그 기록만 보이도록 바뀝니다. 지금 보고 있는 단추에는 밑줄이 그어집니다. 같은 단추를 다시 누르면 <b>전체</b>로 돌아갑니다.</p>
+        <div class="gtable"><table>
+          <thead><tr><th>단추</th><th>모이는 기록</th></tr></thead>
+          <tbody>
+            <tr><td><b>남은 것</b></td><td>아직 확인하지 않은 기록</td></tr>
+            <tr><td><b>확인한 것</b></td><td>확정하거나 다른 공개구분으로 바꾼 기록입니다. 처리한 것을 다시 훑어볼 때 씁니다. 확정만, 변경만 보려면 필터의 확인 상태에서 고릅니다.</td></tr>
+            <tr><td><b>검토 필요</b></td><td>AI가 비공개를 자신 있게 추천하지 못한 기록입니다. 사람이 <b>다른 결정으로</b>에서 공개구분을 정합니다. 공개될 가능성이 높은 것부터 보이도록 <b>검토 순서</b>대로 놓입니다.</td></tr>
+            <tr><td><b>확정 후보</b></td><td>AI가 비공개를 추천하고 비공개 사유(호) 후보도 찾은 기록 가운데 아직 확인하지 않은 것입니다. 그대로 확정할 수 있습니다.</td></tr>
+          </tbody></table></div>
+
+        <h2>확정 후보도 확인해야 하나요?</h2>
+        <p>네. 확정 후보는 자동으로 끝나지 않습니다.</p>
+        <p>2024년 목록(19,480건)으로 시험했을 때 확정 후보는 6,804건이었고, 그중 실제로 공개된 기록이 1건 있었습니다.</p>
+        <p>사유(호)는 AI가 찾은 후보가 그대로 들어갑니다. 지금은 모두 6호(개인 사생활)입니다. 같은 6,804건에서 전문요원이 적은 비공개호수와 같은 것은 6,040건이었고, 477건은 6호 말고 다른 호도 함께 적혀 있었습니다.</p>
+        <div class="callout warn"><span class="ct">그래서</span>후보도 제목을 한 번 훑어보고, 다른 호가 더 필요한 기록은 <b>다른 결정으로</b>에서 고쳐 주세요.</div>
+
+        <h2>판정에서 뺀 행</h2>
+        <p>생산부서가 빈 행처럼 재분류 대상이 아니라서 뺀 행입니다. 보기 단추 아래에 이유별 건수가 나오고, 누르면 어떤 행인지 보입니다(<a href="#" data-goto="g-upload">원본 목록 올리기</a> 참고).</p>
+      </article>
+
+      <article class="gpage" id="g-marks">
+        <p class="crumb">결과 보기</p>
+        <h1>표 읽는 법</h1>
+        <p class="lead">표 한 줄이 목록의 한 건입니다. 색은 눈여겨볼 곳에만 씁니다.</p>
+
+        <figure class="figure"><div class="frame" aria-hidden="true">
+          <table class="jt"><thead><tr><th>행</th><th>제목</th><th>AI 판단</th><th>근거 후보</th><th>검토 순서</th><th>확인</th></tr></thead><tbody>
+            <tr><td class="num">12</td><td>학력조회 회신</td><td><span class="dec">비공개 추천</span></td><td><b>6호</b> · 6-1</td><td class="num"></td><td><span class="mk good">✓ 비공개 확정</span></td></tr>
+            <tr><td class="num">48</td><td>교원 연구년 선발 결과 알림</td><td><span class="mk warn">검토 필요</span></td><td><span class="hint">특정 불가</span></td><td class="num">3</td><td><span class="mk chg">공개로 변경</span></td></tr>
+            <tr><td class="num">51</td><td>장학생 선발 심사 결과</td><td><span class="mk warn">검토 필요</span></td><td><b>6호</b></td><td class="num">120</td><td><span class="mk mute">–</span></td></tr>
+          </tbody></table>
+        </div><figcaption>표의 예입니다. 제목은 지어낸 것입니다.</figcaption></figure>
+
+        <h2>AI 판단 칸</h2>
+        <div class="gtable"><table>
+          <thead><tr><th>표시</th><th>뜻</th></tr></thead>
+          <tbody>
+            <tr><td><span class="dec">비공개 추천</span></td><td>과거 관행에 비추어 비공개로 둘 가능성이 매우 높은 기록입니다.</td></tr>
+            <tr><td><span class="mk warn">검토 필요</span></td><td>AI가 비공개를 자신 있게 추천하지 못했습니다. 사람이 공개구분을 정합니다.</td></tr>
+          </tbody></table></div>
+        <div class="callout"><span class="ct">헷갈리기 쉬운 것</span>"검토 필요"는 "공개해야 한다"는 뜻이 아닙니다. 대부분은 결국 비공개였지만, 공개된 기록은 거의 모두 여기에 들어 있습니다.</div>
+
+        <h2>근거 후보 칸</h2>
+        <p>제목과 철명만 보고 고른 비공개 사유(호)와 세부항목입니다. "특정 불가"는 사유가 없다는 뜻이 아니라 제목만으로는 고르지 못했다는 뜻입니다. <span style="color:var(--warn)">⚠</span>는 세부기준 판이 바뀌어 원문을 직접 확인해야 하는 후보입니다.</p>
+
+        <h2>검토 순서 칸</h2>
+        <p>검토 필요 기록 가운데 세 모델이 공개 가능성을 높게 본 순서입니다. 1번부터 보면 공개될 기록을 먼저 만날 가능성이 큽니다.</p>
+
+        <h2>확인 칸</h2>
+        <div class="gtable"><table>
+          <thead><tr><th>표시</th><th>뜻</th></tr></thead>
+          <tbody>
+            <tr><td><span class="mk mute">–</span></td><td>아직 확인하지 않았습니다.</td></tr>
+            <tr><td><span class="mk good">✓ 비공개 확정</span></td><td>AI 추천과 사유 후보 그대로 확정했습니다.</td></tr>
+            <tr><td><span class="mk chg">공개로 변경</span></td><td>사람이 공개구분을 정했습니다(공개·부분공개·비공개).</td></tr>
+          </tbody></table></div>
+
+        <h2>줄 색</h2>
+        <div class="gtable"><table>
+          <thead><tr><th>표시</th><th>뜻</th></tr></thead>
+          <tbody>
+            <tr><td><span class="swatch sel"></span>파란 줄</td><td>오른쪽 기록 카드에 열려 있는 기록입니다.</td></tr>
+            <tr><td><span class="swatch pin"></span>주황 줄</td><td>여러 건을 처리할 때 맨 위로 올린 기록입니다.</td></tr>
+          </tbody></table></div>
+      </article>
+
+      <article class="gpage" id="g-tags">
+        <p class="crumb">결과 보기</p>
+        <h1>제목 단어로 모아 보기</h1>
+        <p class="lead">표 위에 목록에 자주 나오는 제목 단어가 있습니다. 누르면 그 단어가 든 기록만 모입니다. 같은 종류를 한꺼번에 처리할 때 편합니다.</p>
+
+        <figure class="figure"><div class="frame" aria-hidden="true">
+          <div class="tags" style="margin:0"><span class="lbl">제목 단어</span><span class="tag">학력조회<span class="more">+1</span><span class="n">1,204</span></span><span class="tag on">징계<span class="n">96</span></span><span class="tag">연말정산<span class="n">310</span></span><span class="tag">채용<span class="n">245</span></span></div>
+        </div><figcaption>'징계'를 누른 모습입니다. 숫자는 지어낸 것입니다.</figcaption></figure>
+
+        <h2>쓰는 법</h2>
+        <ul>
+          <li>단어를 누르면 그 단어가 든 기록만 보입니다. 숫자는 건수입니다.</li>
+          <li>같은 단어를 다시 누르면 풀립니다.</li>
+          <li><b>+1</b>은 비슷한 단어 1개를 함께 묶었다는 뜻입니다. 누르면 묶인 단어가 아래 줄에 나와 하나씩 따로 볼 수도 있습니다.</li>
+        </ul>
+
+        <h2>비슷한 단어는 어떻게 묶나요?</h2>
+        <p>제목에서 숫자와 연도(2016학년도, 3차 같은 것)를 빼고 자주 나오는 단어 150개를 고릅니다.</p>
+        <p>AI의 단어 벡터로 단어마다 가장 가까운 단어 3개를 찾습니다(kNN). 비슷한 정도가 0.87 이상이면 같은 묶음으로 합칩니다. 그렇게 만든 묶음 가운데 많은 순으로 20개를 보여 줍니다.</p>
+      </article>
+
+      <article class="gpage" id="g-detail">
+        <p class="crumb">결과 보기</p>
+        <h1>오른쪽 기록 카드</h1>
+        <p class="lead">표에서 행을 누르면 오른쪽에 그 기록의 자세한 내용이 열립니다. 키보드 ↑ ↓ 나 <b>이전·다음</b> 단추로 넘어갑니다.</p>
+        <p>카드는 위에서부터 기록 정보, 확인 단추, AI 판단, 근거 후보, 비슷한 과거 기록 순서입니다. 확인 단추는 <a href="#" data-goto="g-review">한 건씩 확인</a>에서 설명합니다.</p>
+
+        <section id="g-detail-ai">
+          <h2>AI 판단</h2>
+          <p>세 모델(RoBERTa, TF-IDF, BGE)이 제목·철명·생산부서·전자여부를 보고 낸 판단입니다.</p>
+          <p><b>비공개 추천</b>은 "공개였던 기록을 비공개로 잘못 추천할 위험"이 매우 낮을 때만 냅니다. 나머지는 모두 <b>검토 필요</b>입니다.</p>
+          <h3>모델별 공개 쪽 점수</h3>
+          <p>모델마다 이 기록을 공개 쪽으로 본 정도입니다. 확률이 아니라 점수입니다. 세 점수의 평균이 높을수록 검토 순서가 앞섭니다.</p>
+          <h3>처음 보는 부서</h3>
+          <p>학습 때 없던 부서(학습한 부서는 62개)이면 부서별 경향을 반영하지 못했다고 알려 줍니다.</p>
+        </section>
+
+        <section id="g-detail-evidence">
+          <h2>근거 후보</h2>
+          <p>AI가 고른 비공개 사유(호)의 <b>총칙 원문</b>을 보여 줍니다. 지금은 6호(개인 사생활)만 후보로 냅니다.</p>
+          <p>아래 <b>세부항목 업무맥락 규칙</b>은 6-1~6-5 세부항목마다 제목·철명에서 찾은 단서입니다.</p>
+          <div class="gtable"><table>
+            <thead><tr><th>표시</th><th>뜻</th></tr></thead>
+            <tbody>
+              <tr><td><span class="mk good">후보</span></td><td>단서가 있어 세부항목 후보로 골랐습니다.</td></tr>
+              <tr><td><span class="mk bad">보류</span></td><td>다른 뜻으로 볼 단서가 있어 후보에서 뺐습니다.</td></tr>
+              <tr><td><span class="mk warn">단서만 있음</span></td><td>단서는 있지만 후보가 될 만큼은 아닙니다.</td></tr>
+              <tr><td><span class="mk mute">단서 부족</span></td><td>필요한 단서가 없습니다.</td></tr>
+            </tbody></table></div>
+          <div class="callout"><span class="ct">이렇게 보세요</span>근거 후보는 제목의 단어만 본 것입니다. 본문에 개인정보가 정말 있는지, 예외(다만)에 해당하는지는 전문가가 확인해야 합니다.</div>
+        </section>
+
+        <section id="g-detail-past">
+          <h2>비슷한 과거 기록</h2>
+          <p>과거 기록 저장소에서 의미가 가장 비슷한 7건과 그때의 최종 공개구분입니다. 평가연도보다 앞선 해의 기록만 보여 줍니다.</p>
+          <p>판정 모델이 이 기록만 보고 판단한 것은 아닙니다. 비슷한 기록이 과거에 공개되었다면 한 번 더 살펴봐 주세요.</p>
+        </section>
+      </article>
+
+      <article class="gpage" id="g-types">
+        <p class="crumb">확인하기</p>
+        <h1>유형 확정</h1>
+        <p class="lead">공개 여부를 정하기 전에 기록마다 <b>기록물 유형</b>을 정합니다. 기준서는 유형마다 한 장씩 쓰고, 공개구분은 유형 안에서 기록물철마다 정합니다.</p>
+        <div class="callout"><span class="ct">왜 유형부터</span>2026년 대학 기록물관리 지침(8절)은 재분류 대상 기록물을 처리과별·기록물 유형별로 구분하고, 유형별 기준서를 쓰도록 합니다. 유형 목록은 지침이 정하지 않고 기관이 정합니다.</div>
+
+        <h2>화면</h2>
+        <p>결과 위쪽의 <b>유형별 보기</b>(또는 단계 줄 ② <b>유형 확정하기</b>)를 누르면 왼쪽에 유형, 오른쪽에 그 유형의 기록물철이 건수 많은 순으로 나옵니다. <b>철 이름</b>을 누르면 그 철의 건이 펼쳐지고, 다시 누르면 접힙니다.</p>
+        <p>유형은 <b>건마다</b> 정합니다. 같은 철이라도 일부 건만 다른 유형으로 옮길 수 있습니다. 2024년에 담당자도 13%의 건을 같은 철의 다른 유형으로 나눴습니다.</p>
+        <p>이 화면에는 AI 판단, 확인한 공개구분, 과거 재분류 결과를 넣지 않았습니다. 유형은 공개 여부와 섞지 않고 기록의 내용으로만 정합니다.</p>
+
+        <section id="g-types-check">
+          <h2>자동 제안과 유형 확인 필요</h2>
+          <p>처음 유형은 두 가지로 고릅니다. 기록물철 이름·건 제목의 <b>낱말</b>, 그리고 과거 기록 저장소의 <b>과거 담당자 유형을 배운 분류기</b>입니다. 둘이 다른 유형을 내면 <b>유형 확인 필요</b>로 표시합니다. 철 줄의 <b>확인 필요</b>는 그 철에 이런 건이 있다는 뜻입니다.</p>
+          <div class="gtable"><table>
+            <thead><tr><th>시험 (앞선 해로 배우고 다음 해로)</th><th>2022년</th><th>2024년</th></tr></thead>
+            <tbody>
+              <tr><td>자동 제안이 담당자 유형과 같음</td><td>81.5%</td><td>76.3%</td></tr>
+              <tr><td>낱말만 썼을 때</td><td>74.9%</td><td>73.3%</td></tr>
+              <tr><td>유형 확인 필요가 아닌 건의 정확도</td><td>89%</td><td>90%</td></tr>
+            </tbody></table></div>
+          <p>담당자 스스로도 같은 기록물철을 해마다 63~80%만 같은 유형으로 나눴습니다. 그래서 자동 제안만으로는 더 높이기 어렵고, <b>유형 확인 필요</b>(약 4분의 1)를 먼저 보는 것이 가장 빠릅니다. 위쪽 <b>보기</b>에서 "유형 확인 필요가 있는 철"만 고를 수 있습니다.</p>
+          <p>다음 경우에는 낱말 규칙만 써서 <b>유형 확인 필요</b> 표시가 없습니다. 과거 유형이 있는지는 <b>⚙ 유형 나누기 설정</b> 창 위쪽에서 볼 수 있습니다.</p>
+          <ul>
+            <li>과거 기록 저장소에 평가연도보다 앞선 해의 과거 유형이 없을 때. 넣는 방법은 <a href="#" data-goto="g-types-config">유형표 바꾸기</a>에 있습니다.</li>
+            <li>과거 유형을 넣기 전에 판정한 작업. 과거 유형을 넣은 뒤 다시 판정해야 표시가 생깁니다.</li>
+          </ul>
+        </section>
+
+        <section id="g-types-move">
+          <h2>유형 바꾸기</h2>
+          <p><b>유형</b> 칸에서 다른 유형을 고르면 바로 옮겨집니다.</p>
+          <ul>
+            <li><b>철 줄</b>에서 고르면 그 철에서 지금 유형에 있는 건이 모두 옮겨집니다.</li>
+            <li>철 이름을 눌러 펼친 <b>건 줄</b>에서 고르면 그 건만 옮겨집니다. 옮긴 뒤 같은 철에 원래 유형으로 남은 건이 있으면, 화면 아래 줄에서 <b>그 건도 옮길지</b> 물어봅니다.</li>
+            <li>여러 철·건을 한꺼번에 옮기려면 앞 칸을 체크합니다. 화면 아래에 줄이 생기면 유형을 골라 <b>이 유형으로 옮기기</b>를 누릅니다.</li>
+          </ul>
+          <p>키보드로 고를 때는 Enter를 누르거나 칸을 벗어날 때 옮겨지고, Esc를 누르면 원래대로 돌아갑니다.</p>
+        </section>
+
+        <section id="g-types-confirm">
+          <h2>확정과 다시 정하기</h2>
+          <p><b>유형 확정</b>을 누르면 지금 유형이 이 작업에 고정됩니다. 그 뒤에 유형 나누기 설정을 바꿔도 이 작업은 바뀌지 않습니다. 고치려면 <b>다시 정하기</b>를 누릅니다. 그러면 사람이 옮긴 건은 그대로이고, 나머지는 지금의 유형 나누기 설정을 따릅니다.</p>
+          <p>확정한 유형은 <a href="#" data-goto="g-yearend">심의 결과 올리기</a> 때 과거 기록 저장소에 같이 들어가, 다음 해의 자동 제안이 배웁니다.</p>
+        </section>
+
+        <section id="g-types-decide">
+          <h2>철마다 공개구분 정하기</h2>
+          <p>확정한 뒤에는 철마다 <b>공개구분 정하기</b> 단추가 생깁니다. 누르면 기록 목록에 그 유형·철의 건만 모두 체크된 채 <a href="#" data-goto="g-batch">여러 건 한꺼번에</a> 창이 열립니다. 예외인 건은 체크를 빼고 따로 정합니다. 되돌리기도 됩니다.</p>
+          <p>과거 재분류에서 같은 기록물철은 2024년에 98%가 철 안에서 같은 결정을 받았고, 여러 해에 나온 철의 81%가 해마다 같은 결정이었습니다. 유형만으로는 공개구분이 거의 갈리지 않았습니다(2024년 모든 유형에서 비공개가 다수).</p>
+        </section>
+
+        <section id="g-types-config">
+          <h2>유형표 바꾸기</h2>
+          <p>기본 유형표는 학교의 2024년 유형별 분류 방식입니다(감사·민원·소송 / 계약·회계 / 인사·상훈 / 보안·개인정보보호 / 학사·학생 / 총무 / 입시·고시 / 연구·사업 / 기타). <b>⚙ 유형 나누기 설정</b>에서 유형마다 세 칸을 고칩니다.</p>
+          <div class="gtable"><table>
+            <thead><tr><th>칸</th><th>쓰임</th></tr></thead>
+            <tbody>
+              <tr><td>유형 이름</td><td>화면과 기준서에 나오는 이름입니다.</td></tr>
+              <tr><td>낱말</td><td>기록물철 이름이나 건 제목에 이 낱말이 있으면 이 유형으로 제안합니다(철 이름에 있으면 두 배로 셈). 맞는 낱말이 없으면 <b>기타</b>입니다.</td></tr>
+              <tr><td>과거 유형 이름</td><td>과거 담당자가 이 유형을 다른 이름으로 썼다면 그 이름(예: 감사, 민원·소송)입니다. 분류기가 배운 그 이름의 기록을 이 유형으로 제안합니다.</td></tr>
+            </tbody></table></div>
+          <p>유형을 합치거나 이름을 바꿔도 과거 유형 이름만 맞추면 다시 판정하지 않고 바로 따릅니다. 어느 유형에도 연결되지 않은 과거 유형이 있으면 설정 창이 알려 줍니다. 그 기록에서 배운 것은 제안에 쓰이지 않으니, 알맞은 유형의 과거 유형 이름에 적어 주세요.</p>
+          <p>설정은 유형 확정 전인 <b>모든 작업</b>에 같이 쓰입니다. 확정한 작업은 그대로입니다.</p>
+          <p>과거 기록 저장소의 과거 유형은 서버에서 <code>scripts/disclosure_import_types.py</code>로 해마다의 '대상목록(유형별 분류)'을 넣거나, 심의 결과 올리기 때 확정한 유형이 쌓여서 생깁니다.</p>
+          <p>유형 이름을 바꾸면, 그 이름으로 고쳐 둔 기준서 칸은 이름을 되돌릴 때까지 보이지 않습니다(지워지지는 않습니다).</p>
+        </section>
+      </article>
+
+      <article class="gpage" id="g-review">
+        <p class="crumb">확인하기</p>
+        <h1>한 건씩 확인</h1>
+        <p class="lead">오른쪽 기록 카드 위쪽 단추로 합니다. 누르는 즉시 저장되므로 따로 저장할 필요가 없습니다.</p>
+
+        <figure class="figure"><div class="frame" aria-hidden="true">
+          <div class="reviewbar"><span class="btn confirm small">비공개로 확정 (6호)</span><span class="btn ghost small">다른 결정으로</span><span class="btn ghost small">확인 취소</span><label class="hint" style="margin-left:auto"><input type="checkbox" checked tabindex="-1"> 저장하면 다음 행</label></div>
+        </div><figcaption>기록 카드의 확인 단추</figcaption></figure>
+
+        <h2>비공개로 확정</h2>
+        <p>AI가 <b>비공개 추천</b>하고 사유(호) 후보도 찾은 기록에서만 누를 수 있습니다. 단추 이름의 호(예: 6호)가 그대로 비공개 사유로 저장됩니다.</p>
+        <p><b>저장하면 다음 행</b>을 켜 두면 저장한 뒤 바로 다음 기록으로 넘어갑니다.</p>
+
+        <section id="g-review-form">
+          <h2>다른 결정으로</h2>
+          <p>검토 필요 기록은 모두 여기서 정합니다. 비공개 추천이라도 사유가 다르면 여기서 고칩니다.</p>
+          <ol class="vsteps">
+            <li><b class="st">공개구분 고르기</b>비공개, 부분공개, 공개 가운데 고릅니다.</li>
+            <li><b class="st">비공개 사유(호) 고르기</b>비공개·부분공개이면 하나 이상 골라야 합니다. AI가 찾은 후보가 미리 체크되어 있습니다.</li>
+            <li><b class="st">공개제한 부분 적기</b>부분공개일 때만 씁니다(예: 개인 이름·연락처).</li>
+            <li><b class="st">메모 (선택)</b>바꾼 이유 등을 적습니다. 메모는 AI 상세 분석 엑셀에만 남고 심의서에는 들어가지 않습니다.</li>
+            <li><b class="st">저장</b>누르면 표의 확인 칸이 바뀝니다.</li>
+          </ol>
+        </section>
+
+        <h2>되돌리기</h2>
+        <p><b>확인 취소</b>를 누르면 확인하기 전으로 돌아갑니다.</p>
+
+        <h2>검토자 이름</h2>
+        <p>표 위 필터 줄 오른쪽 칸에 이름을 적어 두면 확인 기록에 함께 남습니다. 이 브라우저가 기억합니다.</p>
+      </article>
+
+      <article class="gpage" id="g-batch">
+        <p class="crumb">확인하기</p>
+        <h1>여러 건 한꺼번에</h1>
+        <p class="lead">같은 종류의 기록이 많으면 모아서 한 번에 확정하거나 바꿉니다.</p>
+
+        <ol class="vsteps">
+          <li><b class="st">모으기</b>보기 단추(예: 확정 후보), 검색, 필터, 제목 단어로 같은 종류만 남깁니다.</li>
+          <li><b class="st">고르기</b>표 맨 앞 칸을 체크합니다. <b>지금 목록 ○건 모두 선택</b>을 누르면 보이는 기록을 다 고릅니다.</li>
+          <li><b class="st">처리하기</b><b>선택한 ○건 확정</b>이나 <b>변경…</b>을 누릅니다. 건수와 AI 판단을 먼저 보여 주니 확인하고 처리합니다.</li>
+        </ol>
+
+        <h2>확정할 수 없는 기록이 섞여 있으면</h2>
+        <p>확정은 비공개 추천이고 사유(호) 후보가 있는 기록만 됩니다. 검토 필요 기록이나 사유 후보가 없는 기록이 섞이면 처리하기 전에 알려 줍니다.</p>
+        <div class="gtable"><table>
+          <thead><tr><th>단추</th><th>하는 일</th></tr></thead>
+          <tbody>
+            <tr><td><b>표 맨 위로</b></td><td>그 기록들을 주황 줄로 표 맨 위에 모읍니다. 하나씩 살펴볼 수 있습니다.</td></tr>
+            <tr><td><b>선택에서 빼기</b></td><td>그 기록들의 체크만 풀고 나머지만 확정합니다. 뺀 기록은 표 맨 위에 남습니다. <b>다시 넣기</b>로 되돌립니다.</td></tr>
+          </tbody></table></div>
+
+        <h2>변경에 검토 필요가 섞여 있으면</h2>
+        <p>여러 기록을 같은 공개구분으로 바꿀 때 검토 필요 기록이 섞이면 한 번 더 확인을 받습니다. 위의 두 단추를 쓰거나, "이 기록들도 확인했고 함께 정합니다"를 체크하면 같이 처리합니다.</p>
+
+        <h2>이미 확인한 기록이 섞여 있으면</h2>
+        <p>이번 내용으로 바뀝니다. 처리하기 전에 몇 건인지 알려 줍니다.</p>
+
+        <h2>되돌리기</h2>
+        <p>처리 직후 <b>방금 처리 되돌리기</b>를 누르거나, 표 위 <b>일괄 처리 기록</b>에서 통째로 되돌립니다. 그 뒤에 따로 확인한 행은 그대로 둡니다.</p>
+        <div class="callout"><span class="ct">참고</span>검색, 필터, 제목 단어를 바꾸면 선택이 풀립니다. AI 상세 분석 엑셀의 확인 상태에는 한꺼번에 처리한 행에 "(일괄)"이 붙습니다.</div>
+      </article>
+
+      <article class="gpage" id="g-download">
+        <p class="crumb">확인하기</p>
+        <h1>심의서(최종) 내려받기</h1>
+        <p class="lead">결과 화면 단계 줄 ④의 단추로 받습니다. 작업 기록의 진행 칸에서도 받을 수 있습니다. 받은 때를 기억해 두었다가, 그 뒤에 확인 내용이 바뀌면 몇 건이 바뀌었는지 알려 줍니다.</p>
+
+        <section id="g-download-review">
+          <h2>무엇이 들어 있나요</h2>
+          <p>「2024년도 비공개 기록물 공개재분류 심의서(최종)」와 같은 모양입니다. 맨 앞에 <b>총괄</b> 시트(부서별 건수·공개·부분공개·비공개)가 있고, 그 뒤에 <b>부서별 시트</b>가 있습니다.</p>
+          <div class="gtable"><table>
+            <thead><tr><th>칸</th><th>들어가는 값</th></tr></thead>
+            <tbody>
+              <tr><td>일련번호 ~ 전자여부</td><td>원본 목록 그대로 (순번, 철제목, 건등록번호, 건제목, 생산부서, 생산일자, 공개여부, 전자여부)</td></tr>
+              <tr><td>처리부서 의견</td><td>비워 둡니다. 원본 목록에 없는 정보입니다.</td></tr>
+              <tr><td>전문요원 의견</td><td><b>사람이 확정·변경한 기록만</b> 채웁니다. 비공개호수, 공개제한 부분, 공개여부(1:공개, 2:부분공개, 3:비공개), 의견(공개구분), 심의회 상정여부(0), 의견등록일자(확인한 날)</td></tr>
+              <tr><td>심의위원 의견</td><td>비워 둡니다.</td></tr>
+            </tbody></table></div>
+          <p>AI 판단은 이 파일에 쓰지 않습니다. AI 판단과 점수는 <b>AI 상세 분석</b> 엑셀에 있습니다.</p>
+          <p>파일 이름은 평가연도를 따릅니다. 예: <b>2024년도 비공개 기록물 공개재분류 심의서(최종).xlsx</b></p>
+          <h3>아직 확인하지 않은 기록이 있으면</h3>
+          <p>받기 전에 몇 건인지 알려 줍니다. 그대로 받으면 그 기록의 전문요원 의견 칸은 비어 있고, 총괄 시트에 <b>미확인</b> 칸이 붙습니다.</p>
+        </section>
+
+        <section id="g-sheets">
+          <h2>부서 시트 묶기</h2>
+          <p>원본의 생산부서를 어느 시트에 넣을지 정하는 표입니다. 기본 표는 2024년 심의서(최종)를 그대로 따릅니다. 생산부서 87개(2016년 조직 이름)를 시트 43개로 묶었습니다.</p>
+          <p>예를 들어 "교무처 학사관리과"는 "학사지원과" 시트, "인문대학 행정실"은 "인문대학" 시트, 작은 연구소들은 "개별연구소 등" 시트에 들어갑니다.</p>
+          <h3>표에 없는 부서</h3>
+          <p>"○○ 행정실"은 "○○" 시트에, 마지막 낱말이 시트 이름과 같으면 그 시트에 넣습니다. 그래도 없으면 그 부서 이름으로 새 시트를 만듭니다. 받기 전에 어디로 가는지 보여 주니, 맞지 않으면 <b>부서 시트 묶기 고치기</b>에서 고칩니다.</p>
+          <p>이 표는 <b>모든 작업</b>의 심의서에 같이 쓰입니다. 조직이 바뀐 해에는 새 부서 이름을 넣어 주세요.</p>
+        </section>
+
+        <h2>AI 상세 분석</h2>
+        <p>AI 판단, 점수, 근거 후보, 비슷한 과거 기록, 확인 내역을 모두 담은 별도 엑셀입니다. 판정에서 뺀 행도 따로 시트에 있습니다.</p>
+      </article>
+
+      <article class="gpage" id="g-standard">
+        <p class="crumb">확인하기</p>
+        <h1>기준서 작성</h1>
+        <p class="lead">추진계획(안)의 공개재분류 기준서 서식대로, 기록물 유형마다 한 장씩 자동 초안을 채워 한글(.hwpx) 파일로 받습니다.</p>
+
+        <h2>서식</h2>
+        <p>■ 대상 기록물(유형, 생산기관 및 처리부서, 기록물 제목, 생산년도, 수량) · ■ 기록물 내용(개요, 상세내용) · ■ 재분류 결과(기존 공개이력, 재분류 검토의견, 비공개 대상정보)입니다.</p>
+        <p>부서·기록물 제목·생산년도·수량은 목록에서 셉니다. 공개·부분공개는 <b>사람이 확인한 기록</b>과 <b>과거 재분류 결과</b>만 적습니다. AI는 비공개 사유(호) 후보만 보탭니다.</p>
+
+        <h2>고치기</h2>
+        <p>칸을 고치면 바로 저장됩니다. 기록 목록에서 더 확인한 뒤 다시 열면 초안이 새로 채워지고, 직접 고친 칸은 그대로 남습니다.</p>
+
+        <h2>유형</h2>
+        <p>기준서는 <a href="#" data-goto="g-types">유형 확정</a> 단계에서 정한 유형으로 나눕니다. 확정 전이면 자동 제안을 씁니다. 유형표는 <b>유형 나누기 설정</b>에서 바꿉니다.</p>
+      </article>
+
+      <article class="gpage" id="g-yearend">
+        <p class="crumb">해마다</p>
+        <h1>심의 결과 올리기</h1>
+        <p class="lead">재분류가 끝나면 최종 공개구분이 적힌 심의서를 올려 주세요. 과거 기록 저장소에 들어가 <b>다음 해 판정부터</b> "비슷한 과거 기록"에 나옵니다.</p>
+
+        <h2>작업에서 올리기 (권장)</h2>
+        <ol class="vsteps">
+          <li><b class="st">최종 심의서 준비</b>전문요원 의견(공개여부·비공개호수)까지 채워진 심의서입니다. 이 도우미에서 받은 심의서(최종)에 결과를 채운 파일도 됩니다. 예전 엑셀(.xls)도 됩니다.</li>
+          <li><b class="st">단계 줄 ⑤ 심의 결과 올리기</b>결과 화면 맨 위 단계 줄이나 작업 기록의 <b>심의 결과 올리기</b>를 누르고, 열린 창에 파일을 끌어다 놓습니다. 연도는 그 작업의 평가연도로 정해집니다.</li>
+          <li><b class="st">미리 보기 확인</b>몇 건이 들어가는지, 이 작업의 기록과 문서번호로 몇 건이 맞았는지, AI 판단·확인한 공개구분과 얼마나 같은지 보여 줍니다.</li>
+          <li><b class="st">등록</b>과거 기록 저장소에 그해가 생기고, 표에 <b>최종 공개구분</b> 칸이 붙습니다.</li>
+        </ol>
+
+        <section id="g-compare">
+          <h2>결과 비교</h2>
+          <p>유형을 확정한 작업이면 확정한 유형도 같이 들어가 다음 해 <a href="#" data-goto="g-types">유형 자동 제안</a>이 배웁니다.</p>
+          <p>올린 뒤 단계 줄 ⑤의 <b>결과 비교</b>를 누르면 이 작업의 기록마다 최종 공개구분과 비교한 결과가 나옵니다.</p>
+          <div class="gtable"><table>
+            <thead><tr><th>보이는 것</th><th>뜻</th></tr></thead>
+            <tbody>
+              <tr><td>확인한 공개구분과 다른 기록</td><td>사람이 확정·변경한 공개구분과 최종 공개구분이 다른 기록입니다. 표의 최종 공개구분 칸에 <span class="mk chg">≠ 확인</span>이 붙습니다.</td></tr>
+              <tr><td><span style="color:var(--warn);font-weight:600">AI 비공개 추천 → 공개·부분공개</span></td><td>AI는 비공개를 추천했지만 최종은 공개·부분공개가 된 기록입니다. AI의 가장 위험한 실수라 따로 셉니다(2024년 시험에서는 1건).</td></tr>
+              <tr><td>검토 필요 → 공개·부분공개</td><td>AI가 검토 필요로 둔 기록 가운데 공개·부분공개가 된 기록입니다. 검토 순서가 앞쪽이었는지 볼 수 있습니다.</td></tr>
+              <tr><td>짝을 찾지 못한 기록</td><td>작업의 목록과 올린 파일에서 같은 문서번호를 찾지 못한 수입니다.</td></tr>
+            </tbody></table></div>
+          <p>각 숫자 옆의 <b>표에서 보기</b>를 누르면 그 기록만 표에 남습니다. 표 위의 <b>모두 보기</b>로 돌아갑니다.</p>
+        </section>
+
+        <h2>작업 없이 올리기</h2>
+        <p>지난 해 심의서처럼 이 도우미로 판정하지 않은 목록은 <b>과거 기록 저장소</b> 탭의 <b>심의 결과 올리기 (작업 없이)</b>에서 재분류 연도를 정해 올립니다. 연도는 파일 제목에서 읽어 넣어 줍니다. 결과 비교는 없습니다.</p>
+
+        <h2>미리 보기에서 볼 것</h2>
+        <p>연도가 맞는지 꼭 확인해 주세요. 파일 제목의 연도와 다르면 한 번 더 묻습니다.</p>
+        <p>공개여부가 비어 있거나 알아볼 수 없는 행은 건너뜁니다. 부서별 시트로 나뉜 파일도 모두 읽습니다.</p>
+        <p>그 해에 이미 있는 <b>같은 기록은 이번 파일 것으로 바뀝니다</b>. 다른 파일로 들어와 있던 것도 그렇습니다. 같은 기록은 문서번호로 찾고, 문서번호가 없는 예전 연구 자료는 제목·철·부서가 같은 기록을 한 건씩 짝지어 바꿉니다. 미리 보기에 몇 건이 바뀌는지 나옵니다.</p>
+
+        <h2>AI는 무엇이 바뀌나요?</h2>
+        <p>판정 모델(비공개 추천/검토 필요)은 다시 학습하지 않습니다. 비슷한 과거 기록으로 보여 줄 기록이 늘어날 뿐입니다.</p>
+      </article>
+
+      <article class="gpage" id="g-history">
+        <p class="crumb">해마다</p>
+        <h1>작업 기록</h1>
+        <p class="lead">올린 원본 목록과 판정·확인 결과가 모두 여기 남습니다. 직접 지우기 전까지 보관됩니다.</p>
+        <div class="gtable"><table>
+          <thead><tr><th>단추</th><th>하는 일</th></tr></thead>
+          <tbody>
+            <tr><td><b>열기</b></td><td>결과 화면을 다시 열어 이어서 확인합니다.</td></tr>
+            <tr><td><b>진행 칸의 단추</b></td><td>그 작업이 지금 할 단계(유형 확정하기 · 이어서 확인 · 심의서(최종) 내려받기 · 심의 결과 올리기 · 결과 비교)를 바로 합니다. 유형 확정·확인·심의 결과는 작업을 연 뒤 이어서 합니다.</td></tr>
+            <tr><td><b>기준서 작성</b></td><td>그 작업의 기준서 작성 화면으로 갑니다. 결과 화면의 <b>기준서 작성</b>을 누른 것과 같습니다. 고친 뒤 <b>기준서 받기 (한글)</b>로 받습니다.</td></tr>
+            <tr><td><b>이름 바꾸기</b></td><td>작업 이름을 바꿉니다.</td></tr>
+            <tr><td><b>삭제</b></td><td>올린 파일과 판정·확인 결과를 지웁니다. 되돌릴 수 없습니다.</td></tr>
+          </tbody></table></div>
+      </article>
+
+      <article class="gpage" id="g-cases">
+        <p class="crumb">해마다</p>
+        <h1>과거 기록 저장소</h1>
+        <p class="lead">재분류가 끝난 해의 전문요원 최종 공개구분을 모아 둔 곳입니다.</p>
+        <h2>들어 있는 것</h2>
+        <p>지금은 2017~2024년 최종 공개구분이 들어 있습니다. Y년 목록을 판정할 때는 Y년보다 앞선 해의 기록만 "비슷한 과거 기록"으로 보여 줍니다.</p>
+        <p>목록에서 확정·변경한 결과는 들어가지 않습니다. 최종 심의서를 올려야 들어갑니다(작업의 단계 줄 ⑤ 또는 이 탭).</p>
+        <h2>등록 출처</h2>
+        <p>출처 이름은 <b>올린 파일 이름</b>입니다. 한 해의 결과가 여러 파일로 들어올 수 있어서, 연도가 아니라 파일로 나눕니다. <b>올린 곳</b> 칸에는 어느 작업의 심의 결과 올리기로 들어왔는지(누르면 그 작업이 열림), 처음 넣은 연구 자료인지, 이 탭에서 올렸는지 나옵니다.</p>
+        <h2>출처 빼기</h2>
+        <p>잘못 올린 파일은 <b>등록 출처</b>에서 뺍니다. 같은 이름의 파일이 다른 해에도 있으면 그 해 것만 빠집니다. 다음 판정부터 그 기록을 보여 주지 않습니다. 저장소는 자동으로 지워지지 않습니다.</p>
+      </article>
+
+      <article class="gpage" id="g-criteria">
+        <p class="crumb">해마다</p>
+        <h1>세부기준 판</h1>
+        <p class="lead">비공개 대상정보 세부기준은 시행일이 있는 '판'으로 관리합니다. 고치면 새 판이 생기고, 지난 판도 그대로 남습니다.</p>
+
+        <h2>판정에 쓰는 판</h2>
+        <p>평가연도에 시행 중인 판을 씁니다. 판정 결과마다 어느 판을 썼는지 남습니다.</p>
+
+        <h2>법이 바뀌면</h2>
+        <ol class="vsteps">
+          <li><b>이 판을 바탕으로 고치기</b>를 누릅니다.</li>
+          <li>총칙(호)과 세부항목을 고치거나 추가·삭제합니다.</li>
+          <li>시행일을 넣고 <b>바뀐 내용 보기</b>로 확인합니다.</li>
+          <li><b>새 판으로 저장</b>을 누릅니다.</li>
+        </ol>
+        <p>"JSON 내려받기 → 고치기 → JSON 파일로 새 판 만들기"도 됩니다.</p>
+
+        <h2>호 번호가 바뀌면</h2>
+        <p>각 호의 <b>AI 호 점수 연결</b>을 맞춰 주세요. AI는 예전 번호로 배웠습니다. 예를 들어 예전 6호(개인 사생활)가 새 7호가 되면 새 7호에 "6호 점수"를 연결합니다.</p>
+
+        <h2>세부항목 6-1~6-5</h2>
+        <p>AI 업무맥락 규칙과 이어져 있습니다. 이 항목을 지우면 그 후보는 나오지 않고, 문구를 고치면 후보에 "원문을 직접 확인" 표시가 붙습니다. 새로 만든 세부항목에는 AI 규칙이 없습니다.</p>
+      </article>
+
+      <article class="gpage" id="g-limits">
+        <p class="crumb">꼭 알아 둘 것</p>
+        <h1>한계</h1>
+        <p class="lead">AI 판단을 믿기 전에 꼭 알아 두어야 할 내용입니다.</p>
+        <div class="callout warn"><span class="ct">최종 공개구분은 사람이</span>AI는 공개·부분공개를 정하지 않습니다. 비공개 추천도 본문을 보고 확인해 주세요.</div>
+
+        <h2>얼마나 맞히나요?</h2>
+        <p>2024년 목록(19,479건)으로 시험했을 때 비공개 추천 7,606건 가운데 실제 공개는 1건이었습니다. 검토 필요는 11,873건(61%)이었습니다.</p>
+        <p>이 수치는 이미 정답을 본 뒤의 사후 시험이라 새 해에는 달라질 수 있습니다.</p>
+
+        <h2>근거 후보의 한계</h2>
+        <p>제목·철명의 단어만 본 것이라 본문의 개인정보나 예외(다만) 충족을 알 수 없습니다. 근거 후보의 정확도는 전문가 정답으로 검증되지 않았습니다.</p>
+
+        <h2>판정 모델</h2>
+        <p>2017·2019·2020년(+2022년 보정) 자료로 만든 모델을 그대로 씁니다. 과거 기록을 등록해도 판정 모델은 바뀌지 않습니다.</p>
+      </article>
+
+      <article class="gpage" id="g-data">
+        <p class="crumb">꼭 알아 둘 것</p>
+        <h1>데이터 처리</h1>
+        <p class="lead">제목에는 실제 이름이 들어 있을 수 있어서, 모든 계산은 이 서버 안에서만 합니다.</p>
+        <ul>
+          <li>외부 서비스로 기록을 보내지 않습니다.</li>
+          <li>올린 파일과 결과는 작업 기록에서 직접 지우기 전까지 보관됩니다.</li>
+          <li>과거 기록 저장소, 세부기준 판, 부서 시트 묶기 표도 자동으로 지워지지 않습니다.</li>
+        </ul>
+      </article>
+
+      <div class="gpager" id="gPager" role="navigation" aria-label="이전·다음 쪽"></div>
+    </div>
+    <aside class="dtoc" id="dtoc"></aside>
+  </div>
+</section>
+</main>
+<dialog id="dlg"><div class="dlghead"><b id="dlgTitle">상세</b><button class="btn ghost small" onclick="dlg.close()">닫기</button></div><div class="dlgbody" id="dlgBody"></div></dialog>
+
+<script src="/common.js"></script>
+<script>
+const API = '/api/disclosure';
+const api = makeApi(API);
+const pc = (p, d = 1) => (p > 0 && p < 0.001 ? '0.1% 미만' : `${(p * 100).toFixed(d)}%`);
+let INFO = null;
+initTabs({history: () => { $('main').classList.add('wide'); loadHistory(); }, guide: () => $('main').classList.add('wide'),
+  criteria: () => showCriteriaTab(), cases: () => loadCases(), batch: () => fillCriteriaChoices()});
+
+// Marks are plain text. Colour only where a look is needed: 검토 필요, a person's check, 공개·부분공개 of past records.
+const FINAL = ['비공개', '부분공개', '공개'];
+const finalClass = d => d === '공개' ? 'd-pub' : d === '부분공개' ? 'd-part' : '';
+const finalText = d => `<span class="dec ${finalClass(d)}">${esc(d)}</span>`;
+const aiMark = r => r.action === 2 ? '<span class="dec">비공개 추천</span>' : '<span class="mk warn">검토 필요</span>';
+const codesText = codes => codes && codes.length ? codes.map(c => `${c}호`).join('·') : '';
+// 확정 후보: AI 비공개 추천 with a 근거 후보 호, so 확정 saves it as it is (the server checks the same).
+const canConfirm = r => r.action === 2 && r.evidence.shown_codes.length > 0;
+
+// ---------- criteria versions (shared by the job view and the criteria tab) ----------
+let CRIT_VERSIONS = null, CRIT_CURRENT = null;
+const CRIT_CACHE = {};
+async function loadCritVersions(force) {
+  if (!CRIT_VERSIONS || force) { const d = await api('/criteria'); CRIT_VERSIONS = d.versions; CRIT_CURRENT = d.current; }
+  return CRIT_VERSIONS;
+}
+async function getCriteria(vid) {
+  await loadCritVersions();
+  if (!vid || !CRIT_VERSIONS.some(v => v.id === vid)) vid = CRIT_CURRENT;
+  if (!CRIT_CACHE[vid]) CRIT_CACHE[vid] = await api(`/criteria/${vid}`);
+  return CRIT_CACHE[vid];
+}
+function critIdForYear(year) {
+  const usable = CRIT_VERSIONS.filter(v => v.effective_date <= `${year}-12-31`);
+  return (usable.length ? usable[usable.length - 1] : CRIT_VERSIONS[0]).id;
+}
+const critLabel = v => v.original ? '원본 (연구에 쓴 판)' : `${v.effective_date} 시행`;
+const clauseOf = (doc, code) => doc.clauses.find(c => c.code === code);
+const itemName = (doc, x) => { const c = doc.clauses.find(c => c.id === x.clause); return `${c ? c.code : '?'}-${x.label}`; };
+
+// ---------- upload: the 원본 목록 is checked against the 11 headers before it can be judged ----------
+let chosen = null, checked = null, inspectGen = 0;
+const drop = $('#drop'), fileInput = $('#file');
+drop.onclick = () => fileInput.click();
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); pick(e.dataTransfer.files[0]); };
+fileInput.onchange = () => pick(fileInput.files[0]);
+function pick(f) {
+  if (!f) return;
+  fileInput.value = '';  // picking the same file again must fire change
+  if (!/\.(xls|xlsx|xlsm|csv)$/i.test(f.name)) {
+    chosen = null; checked = null; $('#batchBtn').disabled = true; $('#b-check').innerHTML = '';
+    showErr('#batchErr', `'${f.name}'은(는) 올릴 수 없는 파일입니다. 기록물관리시스템에서 받은 원본 목록(.xls·.xlsx) 또는 CSV를 골라 주세요.`);
+    return;
+  }
+  if (f.size > 30 * 1024 * 1024) { showErr('#batchErr', '파일은 30MB까지 올릴 수 있습니다.'); return; }
+  chosen = f;
+  $('#fileName').textContent = `${f.name} (${(f.size / 1024).toFixed(0)} KB)`;
+  inspectChosen();
+}
+async function inspectChosen() {
+  if (!chosen) return;
+  const gen = ++inspectGen;
+  checked = null; $('#batchBtn').disabled = true; showErr('#batchErr');
+  $('#b-check').innerHTML = '<div class="ok">양식 검사 중…</div>';
+  const fd = new FormData(); fd.append('file', chosen);
+  try {
+    const r = await api('/inspect', {method: 'POST', body: fd});
+    if (gen !== inspectGen) return;
+    checked = r;
+    drawInspection();
+    $('#formRules').open = false;
+  } catch (err) {
+    if (gen !== inspectGen) return;
+    $('#b-check').innerHTML = ''; showErr('#batchErr', err); $('#formRules').open = true;
+  }
+}
+const rowTable = (list, cols) => `<div class="tablewrap checklist"><table><thead><tr>${cols.map(c => `<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${
+  list.map(x => `<tr>${cols.map(c => `<td>${esc(c[1](x))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const errorCols = [['시트', e => e.sheet || ''], ['행', e => e.row], ['이유', e => e.reason]];
+const kindsText = kinds => (kinds || []).map(([k, n]) => `${k} ${fmt(n)}건`).join(' · ');
+// Rows left out of 판정 (not 재분류 대상): reasons with counts, the first 200 rows on click.
+function leftOutBox(n, list, kinds, cls = 'warnbox') {
+  return n ? `<details class="${cls}"><summary>판정에서 빼는 행 ${fmt(n)}건 — ${esc(kindsText(kinds))}</summary>${rowTable(list, errorCols)}${
+    n > list.length ? `<div class="hint">앞의 ${fmt(list.length)}건만 보여 줍니다.</div>` : ''}</details>` : '';
+}
+function drawInspection() {
+  const r = checked, year = +$('#b-year').value || INFO.default_year;
+  const early = r.production_year && year <= r.production_year;
+  const notes = r.warnings.length || r.n_errors || early;
+  $('#b-check').innerHTML = `<div class="${notes ? 'ok' : 'goodbox'}">
+      <b>${notes ? '양식 검사 결과' : '✓ 원본 목록 양식에 맞습니다'}</b> · ${esc(r.source)} · 판정할 기록 <b>${fmt(r.n)}건</b>${r.n_errors ? ` · 판정에서 빼는 행 ${fmt(r.n_errors)}건` : ''}
+      <div class="hint" style="margin-top:4px">${r.production_year ? `생산연도 ${r.production_year}년${VR}` : ''}시트 ${r.sheets.map(esc).join(', ')}${VR}머리글 11칸 확인</div>
+    </div>
+    ${early ? `<div class="warnbox">평가연도(${year}년)가 생산연도(${r.production_year}년)보다 늦어야 합니다. 평가연도는 재분류하는 해입니다.</div>` : ''}
+    ${leftOutBox(r.n_errors, r.errors, r.error_kinds)}
+    ${r.warnings.map(w => `<div class="warnbox">${esc(w)}</div>`).join('')}
+    ${r.n ? '' : '<div class="err">판정할 기록이 없습니다. 모든 행이 재분류 대상에서 빠졌습니다.</div>'}`;
+  $('#batchBtn').disabled = !(r.n && INFO.ready);
+}
+$('#batchBtn').onclick = async () => {
+  if (!chosen || !checked) return;
+  const year = +$('#b-year').value || INFO.default_year;
+  const notes = [];
+  if (checked.production_year && year <= checked.production_year) notes.push(`평가연도 ${year}년이 생산연도 ${checked.production_year}년보다 늦지 않습니다.`);
+  if (checked.n_errors) notes.push(`재분류 대상이 아닌 ${fmt(checked.n_errors)}행은 빼고 ${fmt(checked.n)}건만 판정합니다.`);
+  if (notes.length && !confirm(notes.join('\n') + '\n\n이대로 판정할까요?')) return;
+  showErr('#batchErr');
+  const fd = new FormData();
+  fd.append('file', chosen); fd.append('year', year); fd.append('version', $('#b-criteria').value);
+  $('#batchBtn').disabled = true;
+  try { const job = await api('/jobs', {method: 'POST', body: fd}); watchJob(job.id); }
+  catch (err) { showErr('#batchErr', err); $('#batchBtn').disabled = false; }
+};
+function updatePlan() {
+  if (!INFO) return;
+  const year = +$('#b-year').value || INFO.default_year;
+  const years = INFO.cases.filter(y => y.year < year), n = years.reduce((t, y) => t + y.n, 0);
+  const vid = $('#b-criteria').value || (CRIT_VERSIONS ? critIdForYear(year) : null);
+  const v = CRIT_VERSIONS && CRIT_VERSIONS.find(x => x.id === vid);
+  $('#b-plan').innerHTML = `비슷한 과거 기록 <b>${years.length ? `${years[0].year}~${years[years.length - 1].year}년 중 ${years.length}개 연도 ${fmt(n)}건` : '없음'}</b>${
+    v ? `${VR}세부기준 <b>${esc(critLabel(v))}</b>` : ''}${INFO.ready ? '' : `${VR}<span style="color:var(--bad)">${esc(INFO.problem || '모델 준비 중')}</span>`}`;
+}
+['#b-year', '#b-criteria'].forEach(id => $(id).addEventListener('input', () => { updatePlan(); if (checked) drawInspection(); }));
+async function fillCriteriaChoices() {
+  try {
+    await loadCritVersions(true);
+    const keep = $('#b-criteria').value;
+    $('#b-criteria').innerHTML = '<option value="">평가연도에 시행 중인 판</option>' + CRIT_VERSIONS.map(v => `<option value="${v.id}"${v.id === keep ? ' selected' : ''}>${esc(critLabel(v))} · ${esc(v.title)}</option>`).join('');
+  } catch (err) {}
+  updatePlan();
+}
+
+let pollTimer = null, watchGen = 0;
+async function watchJob(id, poll) {
+  clearTimeout(pollTimer);
+  if (stdTimer) flushStd();
+  // A response for a job the user has since left (still in flight when they opened another) must not draw.
+  const gen = poll ? watchGen : ++watchGen;
+  if (!poll) { document.querySelector('nav button[data-tab="batch"]').click(); $('#uploadBox').open = false; }
+  const view = $('#jobView');
+  try {
+    const job = await api(`/jobs/${id}`);
+    if (gen !== watchGen) return;
+    if (job.status === 'queued' || job.status === 'running') {
+      const pct = job.total ? Math.round(100 * job.done / job.total) : 0, preparing = job.status === 'queued' || !job.done;
+      const secs = Math.round(Date.now() / 1000 - (job.started || job.created));
+      const text = job.status === 'queued' ? `대기 중${job.queue_ahead ? ` (앞에 ${job.queue_ahead}개 작업)` : ''}…` : `${job.stage || '처리 중'} · ${fmt(job.done)} / ${fmt(job.total)}건`;
+      view.innerHTML = `<div class="panel"><h3>${esc(jobTitle(job))}</h3><div class="hint">${esc(text)}${job.status === 'running' ? ` · ${Math.floor(secs / 60)}분 ${secs % 60}초 경과` : ''}</div>
+        <div class="progress${preparing ? ' busy' : ''}"><div style="width:${preparing ? 30 : pct}%"></div></div>
+        <p class="hint" style="margin:0">2만 건이면 GPU에서 1~2분 걸립니다. 창을 닫아도 서버에서 계속 진행되며, 작업 기록에서 다시 열 수 있습니다.</p></div>`;
+      pollTimer = setTimeout(() => watchJob(id, true), 1000);
+      return;
+    }
+    $('#batchBtn').disabled = !(chosen && checked && checked.n && INFO.ready);
+    if (job.status === 'failed') { view.innerHTML = `<div class="panel"><h3>${esc(jobTitle(job))}</h3><div class="err">${esc(job.error)}</div></div>`; return; }
+    view.innerHTML = '<div class="panel"><p class="hint">결과를 불러오는 중…</p></div>';
+    const [data, reviews, doc, result] = await Promise.all([api(`/jobs/${id}/results`), api(`/jobs/${id}/reviews`), getCriteria(job.criteria_version && job.criteria_version.id),
+      job.result ? api(`/jobs/${id}/result`).catch(() => null) : null]);
+    if (gen !== watchGen) return;
+    renderJob(job, data, reviews, doc, result);
+  } catch (err) { if (gen === watchGen) view.innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+}
+
+const PAGE = 100;
+let jobState = null, autoNext = true;
+const getReviewer = () => { try { return localStorage.getItem('disclosure-ai-reviewer') || ''; } catch (e) { return ''; } };
+const setReviewer = v => { try { localStorage.setItem('disclosure-ai-reviewer', v); } catch (e) {} };
+const reviewOf = i => jobState.reviews[String(i)];
+
+// ---------- counts: every number is 건, a row of the list ----------
+function jobStats() {
+  const st = {n: jobState.rows.length, np: 0, review: 0, cand: 0};
+  jobState.rows.forEach(r => { if (r.action === 2) st.np++; else st.review++; if (canConfirm(r)) st.cand++; });
+  return st;
+}
+// What people have checked so far (확인한 것). 남은 것 and 확정 후보 count only rows nobody has checked yet.
+function reviewCounts() {
+  const c = {by: {}, done: 0, candLeft: 0};
+  FINAL.forEach(d => { c.by[d] = 0; });
+  jobState.rows.forEach((r, i) => {
+    const rv = reviewOf(i);
+    if (rv) { c.done++; if (rv.decision in c.by) c.by[rv.decision]++; }
+    else if (canConfirm(r)) c.candLeft++;
+  });
+  return c;
+}
+// The tabs: each count is also the filter that shows those rows (data-show), see showRows.
+function viewsHtml(st) {
+  const tab = (show, label, n, attrs = '') => `<button type="button" class="view" data-show="${show}"${attrs}><span class="vl">${label}</span><span class="n" id="n-${show}">${fmt(n)}</span></button>`;
+  return `<div class="views" id="jobTabs">
+      ${tab('all', '전체', st.n)}
+      ${tab('todo', '남은 것', st.n)}
+      ${tab('done', '확인한 것', 0, ' title="확정하거나 다른 공개구분으로 바꾼 기록"')}
+      ${tab('review', '<i class="dot warn"></i>검토 필요', st.review, ' title="AI가 비공개를 자신 있게 추천하지 못한 기록. 사람이 공개구분을 정합니다"')}
+      ${tab('cand', '<i class="dot good"></i>확정 후보', st.cand, ` title="AI 비공개 추천이고 사유(호) 후보가 있으며 아직 확인하지 않은 기록"${st.cand ? '' : ' disabled'}`)}
+      ${help('g-summary')}
+    </div>`;
+}
+// Which tab matches the filters now (underlined; clicking it again goes back to 전체).
+function activeShow() {
+  const q = $('#q').value.trim(), ai = $('#fAI').value, ev = $('#fEv').value, item = $('#fItem').value, done = $('#fDone').value;
+  if (!q && !ai && !ev && !item && !done && !jobState.tag && !jobState.only) return 'all';
+  if (q || ev || item || jobState.tag || jobState.only) return '';
+  if (ai === '1' && !done) return 'review';
+  if (ai === 'cand' && done === 'todo') return 'cand';
+  if (!ai && done === 'todo') return 'todo';
+  if (!ai && done === 'done') return 'done';
+  return '';
+}
+function markTabs() {
+  const on = activeShow();
+  document.querySelectorAll('#jobHead [data-show]').forEach(el => {
+    const yes = !!on && el.dataset.show === on;
+    el.classList.toggle('on', yes);
+    el.setAttribute('aria-pressed', yes);
+  });
+}
+
+// ---------- 제목 단어: frequent title words; near-synonyms grouped on the server by kNN on word vectors ----------
+function tagRows() {
+  const t = jobState.tag;
+  if (!t) return null;
+  const g = jobState.tags[t.g];
+  return new Set(t.w === null ? g.members.flatMap(m => m.rows) : g.members[t.w].rows);
+}
+function drawTags() {
+  const el = $('#tagBar');
+  if (!el) return;
+  const tags = jobState.tags, t = jobState.tag;
+  if (!tags) { el.innerHTML = '<span class="hint">자주 나오는 제목 단어를 모으는 중…</span>'; return; }
+  if (!tags.length) { el.innerHTML = ''; return; }
+  const chip = (g, i) => `<button type="button" class="tag${t && t.g === i ? ' on' : ''}" data-tag="${i}"
+      title="${g.members.length > 1 ? `비슷한 단어를 묶었습니다: ${esc(g.members.map(m => `${m.word} ${m.n}건`).join(', '))}` : `제목에 '${esc(g.label)}'이(가) 있는 기록`}">${esc(g.label)}${g.members.length > 1 ? `<span class="more">+${g.members.length - 1}</span>` : ''} <span class="n">${fmt(g.n)}</span></button>`;
+  const active = t ? tags[t.g] : null;
+  el.innerHTML = `<span class="lbl">제목 단어 ${help('g-tags')}</span>${tags.map(chip).join('')}
+    ${active && active.members.length > 1 ? `<div class="tagwords"><span class="hint">묶인 단어:</span>${active.members.map((m, j) =>
+      `<button type="button" class="tag small${t.w === j ? ' on' : ''}" data-word="${j}">${esc(m.word)} <span class="n">${fmt(m.n)}</span></button>`).join('')}</div>` : ''}`;
+  el.querySelectorAll('[data-tag]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.tag;
+    jobState.tag = t && t.g === i ? null : {g: i, w: null};
+    clearSelection(); drawTags(); applyFilters();
+  });
+  el.querySelectorAll('[data-word]').forEach(b => b.onclick = () => {
+    const j = +b.dataset.word;
+    jobState.tag = {g: t.g, w: t.w === j ? null : j};
+    clearSelection(); drawTags(); applyFilters();
+  });
+}
+async function loadTags() {
+  const id = jobState.job.id;
+  drawTags();
+  try {
+    const tags = await api(`/jobs/${id}/tags`);
+    if (!jobState || jobState.job.id !== id) return;
+    jobState.tags = tags;
+  } catch (err) { if (jobState && jobState.job.id === id) jobState.tags = []; }
+  drawTags();
+}
+
+function renderJob(job, data, reviews, doc, result) {
+  jobState = {job, rows: data.rows.items, past: data.past, reviews: reviews || {}, doc,
+    page: 0, view: [], sel: null, mode: 'list', checked: new Set(), tags: null, tag: null, pin: null, batchAction: null, dropped: null,
+    stage: {download: job.review_download || null, changed: null, result: job.result || null, hasTypes: true, types: job.types_confirmed || null},
+    finals: result ? result.finals : null, only: null, types: null, tyv: null};
+  jobState.stats = jobStats();
+  const st = jobState.stats, statuses = Object.keys(job.summary.evidence || {}), items = {};
+  jobState.rows.forEach(r => r.evidence.shown_items.forEach(k => { items[k] = (items[k] || 0) + 1; }));
+  const rd = data.read || {};
+  $('#jobView').innerHTML = `<div class="panel jobhead" id="jobHead">
+    <div class="jobtop">
+      <div><h2>${esc(jobTitle(job))}</h2><div class="jobmeta">${jobConditions(job).map(esc).join(VR)}</div>
+        <div class="jobmeta">AI 판단: 비공개 추천 ${fmt(st.np)}건 (${(100 * st.np / Math.max(1, st.n)).toFixed(1)}%)${VR}검토 필요 ${fmt(st.review)}건${job.summary.unknown_department ? `${VR}처음 보는 부서 ${fmt(job.summary.unknown_department)}건` : ''}</div></div>
+      <div class="jobacts">
+        <button type="button" class="btn ghost" id="typesBtn" title="기록을 유형 → 기록물철 → 건으로 묶어 보고, 유형을 확정하고, 철마다 공개구분을 정합니다">유형별 보기</button>
+        <button type="button" class="btn ghost" id="stdBtn" title="유형별 공개재분류 기준서를 자동 초안으로 채우고 고친 뒤 한글 파일로 받습니다">기준서 작성</button>
+        <a class="btn ghost" href="${API}/jobs/${job.id}/download?format=detail" title="점수·근거·과거 기록·확인 내역 등 AI 분석 전체 (엑셀)">AI 상세 분석</a>
+      </div>
+    </div>
+    <div id="stageRow"></div>
+    <div id="listHead">
+    ${viewsHtml(st)}
+    ${rd.n_errors ? `<details class="readerr out"><summary>판정에서 뺀 행 ${fmt(rd.n_errors)}건${rd.error_kinds ? ` — ${esc(kindsText(rd.error_kinds))}` : ''}</summary>${rowTable(rd.errors || [], errorCols)}</details>` : ''}
+    ${(rd.warnings || []).map(w => `<p class="hint" style="margin:8px 0 0">${esc(w)}</p>`).join('')}
+    ${(job.criteria_notes || []).map(w => `<div class="warnbox">${esc(w)}</div>`).join('')}
+    <div class="filters">
+      <input id="q" placeholder="제목·철·부서·문서번호 검색">
+      <select id="fType" title="유형 확정 단계의 유형"><option value="">모든 유형</option></select>
+      <select id="fAI"><option value="">모든 AI 판단</option><option value="2">비공개 추천</option><option value="1">검토 필요</option><option value="cand">확정 후보 (비공개 추천 + 사유 후보)</option></select>
+      <select id="fEv"><option value="">근거 상태 전체</option>${statuses.map(k => `<option>${esc(k)}</option>`).join('')}</select>
+      <select id="fItem"><option value="">세부항목 전체</option><option value="none">세부항목 후보 없음</option>${Object.keys(items).sort().map(k => `<option value="${esc(k)}">${esc(k.replace('JBNU-9-1-', ''))} (${fmt(items[k])})</option>`).join('')}</select>
+      <select id="fDone"><option value="">확인 상태 전체</option><option value="todo">미확인</option><option value="confirmed">확정</option><option value="changed">변경</option><option value="done" hidden>확인한 것 (확정+변경)</option></select>
+      <select id="fSort" title="표 순서"><option value="rank">검토 순서 (공개 가능성 높은 순)</option><option value="sheet">원본 순서</option><option value="score">공개 쪽 점수 높은 순</option></select>
+      <input id="reviewer" placeholder="검토자 이름(선택)" style="max-width:170px">
+    </div>
+    <div class="tags" id="tagBar"></div>
+    </div>
+  </div>
+  <div id="stdView" class="hidden"></div>
+  <div id="typesView" class="hidden"></div>
+  <div class="split" id="listSplit">
+    <div class="panel tablepanel">
+      <div class="batchbar" id="batchBar"></div>
+      <div class="batchpanel" id="batchPanel"></div>
+      <div class="only" id="onlyBar"></div>
+      <div class="tablewrap" id="tw"><table class="jt"><thead><tr><th class="selcol"><input type="checkbox" id="pageAll" title="이 쪽에 보이는 행 모두 선택"></th><th>행</th><th>제목</th><th>부서</th><th>AI 판단</th><th>근거 후보</th><th>검토 순서</th><th>확인 ${help('g-marks')}</th>${jobState.finals ? `<th>최종 공개구분 ${help('g-compare')}</th>` : ''}</tr></thead><tbody id="tbody"></tbody></table></div>
+      <div class="pager" id="pager"></div>
+    </div>
+    <aside class="side rec" id="side"><div class="empty">왼쪽 표에서 행을 누르세요.<br><span class="hint">↑ ↓ 키로 이전·다음 행으로 넘어갑니다.</span></div></aside>
+  </div>`;
+  $('#reviewer').value = getReviewer();
+  $('#reviewer').addEventListener('input', e => setReviewer(e.target.value.trim()));
+  ['#q', '#fType', '#fAI', '#fEv', '#fItem', '#fDone'].forEach(id => $(id).addEventListener('input', () => { clearSelection(); applyFilters(); }));
+  $('#fSort').addEventListener('input', applyFilters);
+  $('#tbody').addEventListener('click', e => {
+    const box = e.target.closest('input[data-c]');
+    if (box) { toggleCheck(+box.dataset.c, box.checked); return; }
+    if (e.target.closest('td.selcol')) return;
+    const tr = e.target.closest('tr.click');
+    if (tr) select(+tr.dataset.i, false);
+  });
+  $('#pageAll').onchange = e => { pageRows().forEach(i => toggleCheck(i, e.target.checked, true)); drawTable(); selectionChanged(); };
+  // The tabs set the filters to the rows they count; the active one clicked again goes back to 전체.
+  $('#jobHead').addEventListener('click', e => {
+    const b = e.target.closest('[data-show]');
+    if (b && !b.disabled) showRows(b.dataset.show === activeShow() ? '' : b.dataset.show);
+    const st = e.target.closest('[data-step]');
+    if (st) stepAction(st.dataset.step);
+  });
+  $('#stdBtn').onclick = () => openStandard();
+  $('#typesBtn').onclick = () => openTypes();
+  applyFilters();
+  updateDone();
+  refreshStage();
+  loadBatches();
+  loadTags();
+  loadTypes();
+}
+function showRows(what) {
+  jobState.only = null;
+  $('#q').value = ''; $('#fEv').value = ''; $('#fItem').value = ''; $('#fType').value = '';
+  $('#fAI').value = {review: '1', cand: 'cand'}[what] || '';
+  $('#fDone').value = what === 'todo' || what === 'cand' ? 'todo' : what === 'done' ? 'done' : '';
+  clearSelection();
+  jobState.tag = null; drawTags();
+  applyFilters();
+  // The tabs sit right above the table; scroll only when the table is far below (a small window).
+  const tw = $('#tw');
+  if (what && tw.getBoundingClientRect().top > innerHeight * 0.75) tw.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+function applyFilters() {
+  const q = $('#q').value.trim().toLowerCase(), ai = $('#fAI').value, ev = $('#fEv').value, item = $('#fItem').value, done = $('#fDone').value, sort = $('#fSort').value;
+  const ty = $('#fType').value, T = jobState.types;
+  const v = [], tagged = tagRows(), only = jobState.only && jobState.only.rows;
+  jobState.rows.forEach((r, i) => {
+    if (tagged && !tagged.has(i)) return;
+    if (only && !only.has(i)) return;
+    const st = reviewOf(i);
+    if (q && !`${r.title} ${r.folder_title} ${r.department} ${r.doc_no}`.toLowerCase().includes(q)) return;
+    if (ty && T && (ty === 'check' ? T.check[i] !== 1 || T.type[i] !== T.auto[i] : T.type[i] !== +ty)) return;
+    if (ai === 'cand' ? !canConfirm(r) : ai && r.action !== +ai) return;
+    if (ev && r.evidence.status !== ev) return;
+    if (item === 'none' && r.evidence.shown_items.length) return;
+    if (item && item !== 'none' && !r.evidence.shown_items.includes(item)) return;
+    if (done && (done === 'todo' ? st : done === 'done' ? !st : !st || st.status !== done)) return;
+    v.push(i);
+  });
+  const R = jobState.rows, BIG = 1e9;
+  if (sort === 'rank') v.sort((a, b) => ((R[a].rank || BIG) - (R[b].rank || BIG)) || (R[b].score - R[a].score) || a - b);
+  else if (sort === 'score') v.sort((a, b) => (R[b].score - R[a].score) || a - b);
+  jobState.view = v;
+  orderView();
+  const pos = v.indexOf(jobState.sel);
+  jobState.page = pos >= 0 ? Math.floor(pos / PAGE) : 0;
+  drawTable();
+  drawBatchBar();
+  markTabs();
+}
+// Rows pinned from the batch warning come first; the rest keep the chosen order (stable sort).
+function orderView() {
+  const p = jobState.pin;
+  if (p && p.size) jobState.view.sort((a, b) => p.has(b) - p.has(a));
+}
+function pinRows(list) {
+  jobState.pin = new Set(list);
+  orderView();
+  jobState.page = 0;
+  drawTable();
+  $('#tw').scrollTop = 0;
+}
+function unpin() {
+  if (!jobState.pin) return;
+  jobState.pin = null;
+  applyFilters();
+}
+function statusMark(i) {
+  const rv = reviewOf(i);
+  if (!rv) return '<span class="mk mute" title="아직 확인하지 않음">–</span>';
+  return rv.status === 'confirmed' ? '<span class="mk good">✓ 비공개 확정</span>' : `<span class="mk chg">${esc(rv.decision)}${ro(rv.decision)} 변경</span>`;
+}
+function evCell(e) {
+  const codes = codesText(e.shown_codes), items = e.shown_items.map(k => k.replace(/^JBNU-9-1-/, '')).join(', ');
+  return codes ? `<b>${esc(codes)}</b>${items ? ` · ${esc(items)}` : ''}${e.version_notes.length ? ' <span title="세부기준 판 확인 필요" style="color:var(--warn)">⚠</span>' : ''}` : '<span class="hint">특정 불가</span>';
+}
+function drawTable() {
+  const v = jobState.view, pages = Math.max(1, Math.ceil(v.length / PAGE));
+  jobState.page = Math.min(jobState.page, pages - 1);
+  $('#tbody').innerHTML = pageRows().map(i => { const r = jobState.rows[i]; return `<tr class="click${i === jobState.sel ? ' sel' : ''}${jobState.pin && jobState.pin.has(i) ? ' pin' : ''}" data-i="${i}">
+    <td class="selcol"><input type="checkbox" data-c="${i}" aria-label="${r.row}행 선택"${jobState.checked.has(i) ? ' checked' : ''}></td>
+    <td class="num" title="${esc(r.sheet)} 시트">${r.row}</td><td class="ttl">${esc(r.title)}<div class="hint">${esc(r.folder_title)}</div></td><td>${esc(r.department)}</td>
+    <td>${aiMark(r)}</td><td>${evCell(r.evidence)}</td><td class="num">${r.rank ? fmt(r.rank) : ''}</td><td class="st">${statusMark(i)}</td>${jobState.finals ? `<td>${finalMark(i)}</td>` : ''}</tr>`; }).join('')
+    || `<tr><td colspan="${jobState.finals ? 9 : 8}" class="hint">조건에 맞는 기록이 없습니다.</td></tr>`;
+  drawOnly();
+  const page = pageRows();
+  $('#pageAll').checked = page.length > 0 && page.every(i => jobState.checked.has(i));
+  $('#pager').innerHTML = `<span>${fmt(v.length)}건 중 ${v.length ? jobState.page * PAGE + 1 : 0}–${Math.min(v.length, (jobState.page + 1) * PAGE)}</span>
+    <button class="btn ghost small" ${jobState.page ? '' : 'disabled'} id="prev">이전</button><span>${jobState.page + 1} / ${pages}</span>
+    <button class="btn ghost small" ${jobState.page < pages - 1 ? '' : 'disabled'} id="next">다음</button>`;
+  $('#prev').onclick = () => { jobState.page--; drawTable(); $('#tw').scrollTop = 0; };
+  $('#next').onclick = () => { jobState.page++; drawTable(); $('#tw').scrollTop = 0; };
+}
+function select(i, fromKeyboard) {
+  jobState.sel = i;
+  const pos = jobState.view.indexOf(i);
+  if (pos >= 0 && Math.floor(pos / PAGE) !== jobState.page) { jobState.page = Math.floor(pos / PAGE); drawTable(); }
+  document.querySelectorAll('#tbody tr.sel').forEach(tr => tr.classList.remove('sel'));
+  const tr = document.querySelector(`#tbody tr[data-i="${i}"]`);
+  if (tr) { tr.classList.add('sel'); if (fromKeyboard) tr.scrollIntoView({block: 'nearest'}); }
+  renderSide();
+  $('#side').scrollTop = 0;
+  if (!fromKeyboard && window.innerWidth <= 1000) $('#side').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+function move(step) {
+  const v = jobState.view;
+  if (!v.length) return;
+  const pos = v.indexOf(jobState.sel);
+  const next = pos < 0 ? (step > 0 ? 0 : v.length - 1) : Math.max(0, Math.min(v.length - 1, pos + step));
+  if (v[next] !== jobState.sel) select(v[next], true);
+}
+function updateDone() {
+  const c = reviewCounts();
+  drawStages();
+  if (jobState.stage.download) refreshStageSoon();  // how many rows changed since the 심의서(최종) was downloaded
+  $('#n-todo').textContent = fmt(jobState.stats.n - c.done);
+  $('#n-done').textContent = fmt(c.done);
+  $('#n-cand').textContent = fmt(c.candLeft);
+}
+async function saveReview(i, body) {
+  body.reviewer = $('#reviewer').value.trim();
+  const saved = await api(`/jobs/${jobState.job.id}/reviews/${i}`, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  if (body.action === 'clear') delete jobState.reviews[String(i)]; else jobState.reviews[String(i)] = saved;
+  const cell = document.querySelector(`#tbody tr[data-i="${i}"] td.st`);
+  if (cell) cell.innerHTML = statusMark(i);
+  updateDone();
+}
+
+// ---------- the steps after 판정 (common.js stagesHtml): 확인 → 심의서(최종) 내려받기 → 심의 결과 올리기 ----------
+const JOBS = '/jobs', PAPER = '심의서(최종)';
+// After a 심의서(최종) download starts, show it in the step line (and in 작업 기록 if that is open).
+function afterDownload(jobId) {
+  setTimeout(() => {
+    if (jobState && jobState.job.id === jobId) refreshStage();
+    if (!$('#tab-history').classList.contains('hidden')) loadHistory();
+  }, 2500);
+}
+function stepAction(act) {
+  if (act === 'types') openTypes();
+  else if (act === 'todo') { if (jobState.mode !== 'list') { flushStd(); setJobMode('list'); } showRows('todo'); }
+  else if (act === 'download') openReviewDownload(jobState.job.id);
+  else if (act === 'result') openJobResult();
+  else if (act === 'compare') openCompare();
+}
+// 심의 결과 올리기 from the job: registered to the 과거 기록 저장소 as that year (as its tab does) and compared here.
+function openJobResult() {
+  const job = jobState.job;
+  openResultUpload({api, url: `/jobs/${job.id}/result`, title: jobTitle(job), accept: '.xls,.xlsx,.xlsm,.csv',
+    what: `이 작업 목록의 <b>최종 심의서</b>(전문요원 의견의 공개여부까지 채운 것)를 올려 주세요. 이 도우미에서 받은 심의서(최종)에 결과를 채운 파일도 됩니다. 과거 기록 저장소에 <b>${job.year}년 재분류 결과</b>로 등록되고, 이 작업의 AI 판단·확인한 공개구분과 비교해 보여 줍니다. ${help('g-yearend')}`,
+    preview: r => { const c = r.compare; return `<div class="ok"><b>${r.year}년 기록 ${fmt(r.found)}건</b>을 등록합니다 (${esc(FINAL.slice().reverse().filter(d => r.labels[d]).map(d => `${d} ${fmt(r.labels[d])}`).join(' · '))})
+      <ul class="hint" style="margin:6px 0 0"><li>이 작업과 맞춘 기록 ${fmt(c.matched)}건 (문서번호 기준)${c.job_only ? ` · 작업에만 있는 기록 ${fmt(c.job_only)}건` : ''}${c.file_only ? ` · 파일에만 있는 기록 ${fmt(c.file_only)}건` : ''}</li>
+        ${r.blank ? `<li>공개여부가 빈 ${fmt(r.blank)}건은 건너뜁니다.</li>` : ''}
+        ${r.existing ? `<li>이미 저장소에 있는 ${fmt(r.existing)}건은 늘어나지 않고 이번 값으로 바뀝니다.</li>` : ''}
+        <li>${r.year + 1}년 이후 평가연도를 판정할 때부터 비슷한 과거 기록으로 보여 줍니다.</li></ul></div>
+      ${r.same ? `<div class="warnbox">${r.year}년에 이미 들어 있는 같은 기록(같은 문서번호, 또는 같은 제목·철·부서) <b>${fmt(r.same)}건</b>은 이번 파일 것으로 바뀝니다${r.other_sources.length ? ` (지금 출처: ${r.other_sources.map(esc).join(', ')})` : ''}.</div>` : ''}
+      <div class="cmp"><div><b>확인한 공개구분과 비교</b>같음 ${fmt(c.person_same)} · 다름 ${fmt(c.person_diff)} · 확인 안 함 ${fmt(c.person_open)}</div>
+        <div><b>AI 비공개 추천이었던 기록</b>비공개 ${fmt(c.np_kept)}${c.np_open ? ` · <span style="color:var(--warn);font-weight:600">공개·부분공개 ${fmt(c.np_open)}</span>` : ' · 공개·부분공개 0'}</div>
+        <div><b>검토 필요였던 기록</b>비공개 ${fmt(c.rv_kept)} · 공개·부분공개 ${fmt(c.rv_open)}</div></div>`; },
+    done: async () => { $('#dlg').close(); await watchJob(job.id); if (jobState && jobState.job.id === job.id) openCompare(); }});
+}
+// Who differs from the final 공개구분, from the reviews as they are now.
+function compareSets() {
+  const out = {person: [], open: [], np_open: [], rv_open: []};
+  Object.entries(jobState.finals || {}).forEach(([k, final]) => {
+    const i = +k, rv = reviewOf(i), r = jobState.rows[i];
+    if (!rv) out.open.push(i); else if (rv.decision !== final) out.person.push(i);
+    if (final !== '비공개') out[r.action === 2 ? 'np_open' : 'rv_open'].push(i);
+  });
+  return out;
+}
+function finalMark(i) {
+  const f = jobState.finals[String(i)], rv = reviewOf(i);
+  if (!f) return '<span class="mk mute" title="심의 결과 파일에 없는 기록">–</span>';
+  return `${finalText(f)}${rv && rv.decision !== f ? ' <span class="mk chg" title="확인한 공개구분과 다름">≠ 확인</span>' : ''}`;
+}
+function openCompare() {
+  const c = jobState.stage.result || {}, sets = compareSets();
+  const ONLY = {person: ['확인한 공개구분과 다른', '최종 공개구분이 확인한 공개구분과 다른'], np_open: ['AI 비공개 추천 → 공개·부분공개', 'AI는 비공개 추천, 최종은 공개·부분공개인'],
+    rv_open: ['검토 필요 → 공개·부분공개', '검토 필요였고 최종이 공개·부분공개인']};
+  $('#dlgTitle').textContent = '심의 결과 비교';
+  $('#dlgBody').innerHTML = `<p class="sub" style="margin-top:0">${esc(c.file || '')}${VR}${esc(shortTime(c.time))} 올림${VR}이 작업과 맞춘 기록 ${fmt(c.matched)}건 ${help('g-compare')}</p>
+    <div class="cmp">
+      <div><b>최종 공개구분</b>${FINAL.slice().reverse().filter(d => (c.labels || {})[d]).map(d => `${d} ${fmt(c.labels[d])}건`).join('<br>')}</div>
+      <div><b>확인한 공개구분과 다른 기록</b>${fmt(sets.person.length)}건${sets.open.length ? `<br><span class="hint">확인하지 않은 기록 ${fmt(sets.open.length)}건</span>` : ''}</div>
+      <div><b>공개·부분공개가 된 기록</b>${sets.np_open.length ? `<span style="color:var(--warn);font-weight:600">AI 비공개 추천이었던 것 ${fmt(sets.np_open.length)}건</span><br>` : 'AI 비공개 추천이었던 것 0건<br>'}검토 필요였던 것 ${fmt(sets.rv_open.length)}건</div>
+    </div>
+    <div class="row">${Object.keys(ONLY).filter(k => sets[k].length).map(k => `<button type="button" class="btn ghost small" data-only="${k}">${ONLY[k][0]} ${fmt(sets[k].length)}건 표에서 보기</button>`).join('')}</div>
+    ${c.job_only || c.file_only ? `<p class="hint">짝을 찾지 못한 기록(문서번호 기준): 작업에만 ${fmt(c.job_only)}건 · 파일에만 ${fmt(c.file_only)}건</p>` : ''}`;
+  $('#dlgBody').querySelectorAll('[data-only]').forEach(b => b.onclick = () => showOnly(ONLY[b.dataset.only][1], sets[b.dataset.only]));
+  if (!$('#dlg').open) $('#dlg').showModal();
+}
+
+// ---------- 일괄 확정·변경 ----------
+const pageRows = () => jobState.view.slice(jobState.page * PAGE, (jobState.page + 1) * PAGE);
+function toggleCheck(i, on, quiet) {
+  if (on) jobState.checked.add(i); else jobState.checked.delete(i);
+  if (!quiet) {
+    const page = pageRows();
+    $('#pageAll').checked = page.length > 0 && page.every(x => jobState.checked.has(x));
+    selectionChanged();
+  }
+}
+// An open 확정/변경 form always describes the current selection: it is redrawn when the selection changes, so the
+// rows sent are the rows shown.
+function selectionChanged() {
+  drawBatchBar();
+  if (jobState.batchAction) openBatch(jobState.batchAction, true);
+}
+function closeBatchForm() {
+  if (!jobState.batchAction) return;
+  jobState.batchAction = null;
+  $('#batchPanel').innerHTML = '';
+}
+function clearSelection() {
+  jobState.checked.clear();
+  jobState.pin = null;
+  jobState.dropped = null;
+  closeBatchForm();
+}
+function drawBatchBar() {
+  const n = jobState.checked.size, shown = jobState.view.length;
+  $('#batchBar').innerHTML = n
+    ? `<b>${fmt(n)}건 선택</b>
+       <button type="button" class="btn confirm small" data-batch="confirm">선택한 ${fmt(n)}건 확정</button>
+       <button type="button" class="btn ghost small" data-batch="change">선택한 ${fmt(n)}건 변경…</button>
+       <button type="button" class="btn ghost small" data-batch="clear">확인 취소</button>
+       <span style="margin-left:auto" class="row">${shown > n ? `<button type="button" class="btn ghost small" id="selView">지금 목록 ${fmt(shown)}건 모두 선택</button>` : ''}<button type="button" class="btn ghost small" id="selNone">선택 해제</button></span>`
+    : `<span class="hint">맨 앞 칸을 체크하면 여러 건을 한꺼번에 처리합니다 ${help('g-batch')}</span>
+       ${shown ? `<button type="button" class="btn ghost small" id="selView" style="margin-left:auto">지금 목록 ${fmt(shown)}건 모두 선택</button>` : ''}`;
+  const all = $('#selView'), none = $('#selNone');
+  if (all) all.onclick = () => { jobState.view.forEach(i => jobState.checked.add(i)); drawTable(); selectionChanged(); };
+  if (none) none.onclick = () => { clearSelection(); $('#batchPanel').innerHTML = ''; applyFilters(); };
+  $('#batchBar').querySelectorAll('[data-batch]').forEach(b => b.onclick = () => openBatch(b.dataset.batch));
+}
+const codeBoxes = (name, checked) => `<div class="codes">${jobState.doc.clauses.map(c => `<label title="${esc(c.text)}"><input type="checkbox" name="${name}" value="${c.code}"${checked.includes(c.code) ? ' checked' : ''}> ${c.code}호 ${esc(c.short)}</label>`).join('')}</div>`;
+// The batch is described in the page before it is sent: how many rows, what the AI said, and which rows need care.
+// 확정 is only for 확정 후보 (the rest must be taken out); 변경 with 검토 필요 rows needs an explicit tick.
+async function openBatch(action, refresh) {
+  const idx = [...jobState.checked].sort((a, b) => a - b), rows = jobState.rows, n = idx.length;
+  if (!n) { closeBatchForm(); if (!jobState.dropped) unpin(); return; }
+  // A redraw keeps what was typed in the change form.
+  const keep = refresh && action === 'change' && $('#bDecision') ? {decision: $('#bDecision').value, limit: $('#bLimit').value, memo: $('#bMemo').value,
+    codes: [...document.querySelectorAll('#batchPanel input[name="bCode"]:checked')].map(x => +x.value)} : null;
+  jobState.batchAction = action;
+  const flaggedRows = action === 'confirm' ? idx.filter(i => !canConfirm(rows[i])) : action === 'change' ? idx.filter(i => rows[i].action !== 2) : [];
+  const flagged = flaggedRows.length, already = idx.filter(i => reviewOf(i)).length;
+  const np = idx.filter(i => rows[i].action === 2).length;
+  const dist = [np ? `비공개 추천 ${fmt(np)}건` : '', n - np ? `검토 필요 ${fmt(n - np)}건` : ''].filter(Boolean).join(' · ');
+  const tools = `<div class="row" style="gap:6px;margin-top:8px"><button type="button" class="btn ghost small" id="bPin">${fmt(flagged)}건 표 맨 위로</button>
+      <button type="button" class="btn ghost small" id="bDrop">${fmt(flagged)}건 선택에서 빼기</button></div>`;
+  const ack = !flagged ? '' : action === 'confirm'
+    ? `<div class="warnbox"><b>확정할 수 없는 ${fmt(flagged)}건이 섞여 있습니다.</b> 검토 필요이거나 비공개 사유(호) 후보가 없는 기록입니다. 빼고 확정하거나 "변경…"으로 정해 주세요.${tools}</div>`
+    : `<div class="warnbox"><b>검토 필요 ${fmt(flagged)}건이 섞여 있습니다.</b>${tools}
+      <label style="margin-top:8px"><input type="checkbox" id="bAck"> <span>이 기록들도 확인했고 함께 정합니다</span></label></div>`;
+  const over = already && action !== 'clear' ? `<p class="hint">이미 확인한 ${fmt(already)}건은 이번 내용으로 바뀝니다.</p>` : '';
+  // Rows taken out with '선택에서 빼기' stay at the top of the table, unticked, until put back or the selection is cleared.
+  const outRows = (jobState.dropped || []).filter(i => !jobState.checked.has(i));
+  const dropped = outRows.length ? `<div class="ok" style="margin-top:8px"><b>${fmt(outRows.length)}건</b>을 뺐습니다(표 맨 위 주황 줄).
+      <button type="button" class="btn ghost small" id="bBack" style="margin-left:6px">다시 넣기</button></div>` : '';
+  let body;
+  if (action === 'confirm') {
+    const codes = [...new Set(idx.filter(i => canConfirm(rows[i])).flatMap(i => rows[i].evidence.shown_codes))].sort((a, b) => a - b);
+    body = `<p>선택한 <b>${fmt(n)}건</b>을 <b>비공개</b>로 확정합니다. 비공개 사유는 AI가 찾은 후보 그대로입니다(${esc(codesText(codes)) || '없음'}). AI 판단: ${dist}</p>`;
+  } else if (action === 'clear') {
+    body = `<p>선택한 ${fmt(n)}건 가운데 확정·변경한 <b>${fmt(already)}건</b>의 확인을 취소합니다.</p>`;
+  } else {
+    const first = rows[idx[0]];
+    body = `<p>선택한 <b>${fmt(n)}건</b>을 같은 공개구분으로 정합니다. 지금 AI 판단: ${dist}</p>
+      <div class="grid">
+        <div class="f w2"><label for="bDecision">공개구분</label><select id="bDecision">${FINAL.map(d => `<option>${d}</option>`).join('')}</select></div>
+        <div class="f w4" id="bLimitBox"><label for="bLimit">공개제한 부분 (부분공개)</label><input id="bLimit" placeholder="예: 개인 이름·연락처"></div>
+        <div class="f w6" id="bCodesBox"><div class="flabel">비공개 사유 (${esc(jobState.doc.document.law || '정보공개법 제9조제1항')})</div>${codeBoxes('bCode', keep ? keep.codes : first.evidence.shown_codes)}</div>
+        <div class="f w6"><label for="bMemo">메모 (선택, AI 상세 분석에만 남음)</label><input id="bMemo" placeholder="정한 이유 등"></div>
+      </div>`;
+  }
+  const go = {confirm: `${fmt(n)}건 확정하기`, change: `${fmt(n)}건 정하기`, clear: `${fmt(already)}건 확인 취소하기`}[action];
+  $('#batchPanel').innerHTML = `<div class="box">${body}${over}${ack}${dropped}
+    <div class="row" style="margin-top:10px"><button type="button" class="btn small${action === 'confirm' ? ' confirm' : ''}" id="bGo"${flagged || (action === 'clear' && !already) ? ' disabled' : ''}>${go}</button>
+    <button type="button" class="btn ghost small" id="bCancel">닫기</button></div>
+    <div id="bMsg"></div></div>`;
+  if ($('#bAck')) $('#bAck').onchange = e => { $('#bGo').disabled = !e.target.checked; };
+  $('#bCancel').onclick = () => { closeBatchForm(); jobState.dropped = null; unpin(); };
+  if (dropped) $('#bBack').onclick = () => { outRows.forEach(i => jobState.checked.add(i)); jobState.dropped = null; drawTable(); selectionChanged(); };
+  if (flagged) {
+    const pinned = () => { $('#bPin').textContent = '표 맨 위로 올림(주황 줄)'; $('#bPin').disabled = true; };
+    $('#bPin').onclick = () => { pinRows(flaggedRows); pinned(); };
+    if (jobState.pin) pinned();
+    $('#bDrop').onclick = () => {
+      flaggedRows.forEach(i => jobState.checked.delete(i));
+      jobState.dropped = flaggedRows;
+      jobState.pin = new Set(flaggedRows);  // they stay in sight, at the top, instead of going back to their places
+      applyFilters();
+      $('#tw').scrollTop = 0;
+      openBatch(action, true);
+    };
+  }
+  if (action === 'change') {
+    const sync = () => { const d = $('#bDecision').value; $('#bCodesBox').classList.toggle('hidden', d === '공개'); $('#bLimitBox').classList.toggle('hidden', d !== '부분공개'); };
+    if (keep) { $('#bDecision').value = keep.decision; $('#bLimit').value = keep.limit; $('#bMemo').value = keep.memo; }
+    $('#bDecision').onchange = sync;
+    sync();
+  }
+  $('#bGo').onclick = async () => {
+    const req = {action, rows: idx, reviewer: $('#reviewer').value.trim()};
+    if (action === 'change') {
+      Object.assign(req, {decision: $('#bDecision').value, codes: [...document.querySelectorAll('#batchPanel input[name="bCode"]:checked')].map(x => +x.value),
+        limit: $('#bLimit').value.trim(), memo: $('#bMemo').value.trim()});
+      if (req.decision !== '공개' && !req.codes.length) { showErr('#bMsg', '비공개·부분공개는 비공개 사유(호)를 하나 이상 골라 주세요.'); return; }
+      if (req.decision === '부분공개' && !req.limit) { showErr('#bMsg', '부분공개는 공개제한 부분을 적어 주세요.'); return; }
+    }
+    $('#bGo').disabled = true;
+    try {
+      const out = await api(`/jobs/${jobState.job.id}/reviews/batch`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(req)});
+      applyChanged(out.reviews);
+      const left = (jobState.dropped || []).filter(i => !reviewOf(i));
+      clearSelection();
+      if (left.length) jobState.pin = new Set(left);  // the rows taken out are what is left to look at
+      applyFilters(); updateDone(); loadBatches();
+      if (left.length) $('#tw').scrollTop = 0;
+      const what = {confirm: '비공개로 확정', change: `${req.decision}${ro(req.decision || '')} 변경`, clear: '확인 취소'}[action];
+      $('#batchPanel').innerHTML = `<div class="goodbox" style="margin:10px 0">${fmt(out.batch.n)}건을 ${esc(what)}했습니다.${left.length ? ` 뺐던 ${fmt(left.length)}건은 표 맨 위에 있습니다.` : ''}
+        <button type="button" class="btn ghost small" id="bUndo" style="margin-left:6px">방금 처리 되돌리기</button></div>`;
+      $('#bUndo').onclick = () => undoBatch(out.batch.id);
+    } catch (err) { showErr('#bMsg', err); $('#bGo').disabled = false; }
+  };
+}
+function applyChanged(map) {
+  Object.entries(map).forEach(([k, v]) => { if (v) jobState.reviews[k] = v; else delete jobState.reviews[k]; });
+  if (jobState.sel !== null) renderSide();
+}
+async function undoBatch(bid) {
+  try {
+    const out = await api(`/jobs/${jobState.job.id}/batches/${bid}/undo`, {method: 'POST'});
+    applyChanged(out.reviews);
+    drawTable(); updateDone(); loadBatches();
+    $('#batchPanel').innerHTML = `<div class="goodbox" style="margin:10px 0">${fmt(out.batch.restored)}건을 처리 전 상태로 되돌렸습니다.${out.batch.skipped ? ` 그 뒤에 따로 확인한 ${fmt(out.batch.skipped)}건은 그대로 두었습니다.` : ''}</div>`;
+  } catch (err) { alert(err.message); }
+}
+async function loadBatches() {
+  let list = [];
+  try { list = await api(`/jobs/${jobState.job.id}/batches`); } catch (err) { return; }
+  const el = $('#batchLog') || (() => { const d = document.createElement('details'); d.id = 'batchLog'; d.className = 'batchpanel'; $('#batchPanel').after(d); return d; })();
+  if (!list.length) { el.innerHTML = ''; el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  const what = b => b.action === 'confirm' ? '비공개로 확정' : b.action === 'change' ? `변경 → ${b.decision}` : '확인 취소';
+  el.innerHTML = `<summary class="hint" style="padding:8px 0;cursor:pointer">일괄 처리 기록 ${list.length}건</summary>
+    <div class="tablewrap" style="margin-bottom:10px"><table><thead><tr><th>시각</th><th>내용</th><th>건수</th><th>검토자</th><th></th></tr></thead><tbody>${
+      list.slice().reverse().map(b => `<tr><td>${esc(b.time)}</td><td>${esc(what(b))}</td><td class="num">${fmt(b.n)}</td><td>${esc(b.reviewer || '')}</td>
+        <td>${b.undone ? `<span class="hint">되돌림 ${esc(b.undone)}</span>` : `<button type="button" class="btn ghost small" data-undo="${esc(b.id)}">되돌리기</button>`}</td></tr>`).join('')}</tbody></table></div>`;
+  el.querySelectorAll('[data-undo]').forEach(b => b.onclick = () => {
+    if (confirm('이 일괄 처리를 통째로 되돌릴까요? 그 뒤에 따로 확인한 행은 그대로 둡니다.')) undoBatch(b.dataset.undo);
+  });
+}
+
+// ---------- the record card on the right ----------
+function renderSide() {
+  const i = jobState.sel, r = jobState.rows[i], rv = reviewOf(i), v = jobState.view, pos = v.indexOf(i), doc = jobState.doc;
+  const ok = canConfirm(r), codes = codesText(r.evidence.shown_codes);
+  const did = rv ? (rv.status === 'confirmed' ? '✓ 비공개로 확정함' : `${esc(rv.decision)}${ro(rv.decision)} 변경함`) : '';
+  const state = rv ? `<div class="rvstate"><span class="mk ${rv.status === 'confirmed' ? 'good' : 'chg'}">${did}</span>${
+      rv.codes.length ? `${VR}사유 ${esc(codesText(rv.codes))}` : ''}${rv.limit ? `${VR}공개제한 ${esc(rv.limit)}` : ''}${rv.memo ? `${VR}메모 ${esc(rv.memo)}` : ''}${
+      rv.reviewer ? `${VR}${esc(rv.reviewer)}` : ''}${rv.time ? `${VR}${esc(rv.time)}` : ''}${rv.batch ? `${VR}일괄` : ''}</div>` : '';
+  const why = ok ? '' : r.action === 2 ? 'AI가 사유(호)를 찾지 못해 "다른 결정으로"에서 정합니다' : '검토 필요 기록은 "다른 결정으로"에서 공개구분을 정합니다';
+  $('#side').innerHTML = `<div class="sidehead">
+      <div class="row" style="justify-content:space-between">
+        <span class="hint">${esc(r.sheet)} 시트 ${r.row}행${pos >= 0 ? ` · ${pos + 1} / ${fmt(v.length)}` : ''}</span>
+        <div class="row" style="gap:6px"><button class="btn ghost small" id="up" title="이전 행 (↑)" ${pos <= 0 ? 'disabled' : ''}>이전</button><button class="btn ghost small" id="down" title="다음 행 (↓)" ${pos < 0 || pos >= v.length - 1 ? 'disabled' : ''}>다음</button></div>
+      </div>
+      <div class="sidetitle">${esc(r.title)}</div>
+      <div class="facts">${jobState.types ? `<b>${esc(jobState.types.names[jobState.types.type[i]])}</b>${jobState.types.check[i] === 1 && jobState.types.type[i] === jobState.types.auto[i] ? ' <span class="mk warn" title="낱말 규칙과 과거 유형 분류기가 다른 유형을 냈습니다">유형 확인 필요</span>' : ''}${VR}` : ''}${esc(r.folder_title)}${VR}${esc(r.department || '부서 없음')}${r.date ? `${VR}생산 ${esc(r.date)}` : ''}${r.electronic_status ? `${VR}${esc(r.electronic_status)}` : ''}${r.doc_no ? `${VR}<span style="white-space:nowrap">${esc(r.doc_no)}</span>` : ''}</div>
+      <div class="reviewbar">
+        <button class="btn confirm small" id="btnConfirm" ${ok ? '' : 'disabled'} title="${ok ? `비공개 · ${esc(codes)}로 확정` : why}">비공개로 확정${ok ? ` (${esc(codes)})` : ''}</button>
+        <button class="btn ghost small" id="btnChange">다른 결정으로</button>
+        ${rv ? '<button class="btn ghost small" id="btnClear">확인 취소</button>' : ''}
+        <label class="hint" style="margin-left:auto"><input type="checkbox" id="autoNext" ${autoNext ? 'checked' : ''}> 저장하면 다음 행</label>
+      </div>
+      ${state}
+      <form id="changeForm" class="changeform hidden">
+        <div class="f"><label for="cDecision">공개구분 ${help('g-review-form')}</label><select id="cDecision">${FINAL.map(d => `<option>${d}</option>`).join('')}</select></div>
+        <div class="f" id="cCodesBox"><div class="flabel">비공개 사유 (${esc(doc.document.law || '정보공개법 제9조제1항')})</div>${codeBoxes('cCode', [])}</div>
+        <div class="f" id="cLimitBox"><label for="cLimit">공개제한 부분 (부분공개)</label><input id="cLimit" placeholder="예: 개인 이름·연락처"></div>
+        <div class="f"><label for="cMemo">메모 (선택, AI 상세 분석에만 남음)</label><textarea id="cMemo" rows="2"></textarea></div>
+        <div class="row"><button class="btn small">저장</button><button type="button" class="btn ghost small" id="cCancel">취소</button></div>
+      </form>
+    </div>
+    <div class="sidebody">${renderResult(r)}</div>`;
+  $('#up').onclick = () => move(-1);
+  $('#down').onclick = () => move(1);
+  $('#autoNext').onchange = e => { autoNext = e.target.checked; };
+  const after = () => { if (autoNext && pos >= 0 && pos < v.length - 1) move(1); else renderSide(); };
+  $('#btnConfirm').onclick = async () => { try { await saveReview(i, {action: 'confirm'}); after(); } catch (err) { alert(err.message); } };
+  const syncForm = () => {
+    const d = $('#cDecision').value;
+    $('#cCodesBox').classList.toggle('hidden', d === '공개');
+    $('#cLimitBox').classList.toggle('hidden', d !== '부분공개');
+  };
+  $('#cDecision').onchange = syncForm;
+  $('#btnChange').onclick = () => {
+    $('#changeForm').classList.remove('hidden');
+    $('#cDecision').value = rv ? rv.decision : '비공개';
+    const chosenCodes = rv ? rv.codes : r.evidence.shown_codes;
+    document.querySelectorAll('#changeForm input[name="cCode"]').forEach(x => { x.checked = chosenCodes.includes(+x.value); });
+    $('#cLimit').value = rv ? rv.limit || '' : '';
+    $('#cMemo').value = rv ? rv.memo || '' : '';
+    syncForm();
+    $('#cDecision').focus();
+  };
+  $('#cCancel').onclick = () => $('#changeForm').classList.add('hidden');
+  $('#changeForm').onsubmit = async e => {
+    e.preventDefault();
+    const decision = $('#cDecision').value;
+    const chosenCodes = [...document.querySelectorAll('#changeForm input[name="cCode"]:checked')].map(x => +x.value);
+    if (decision !== '공개' && !chosenCodes.length) { alert('비공개·부분공개는 비공개 사유(호)를 하나 이상 골라 주세요.'); return; }
+    if (decision === '부분공개' && !$('#cLimit').value.trim()) { alert('부분공개는 공개제한 부분을 적어 주세요.'); $('#cLimit').focus(); return; }
+    try { await saveReview(i, {action: 'change', decision, codes: chosenCodes, limit: $('#cLimit').value, memo: $('#cMemo').value}); after(); }
+    catch (err) { alert(err.message); }
+  };
+  if (rv) $('#btnClear').onclick = async () => { try { await saveReview(i, {action: 'clear'}); renderSide(); } catch (err) { alert(err.message); } };
+}
+document.addEventListener('keydown', e => {
+  if (!jobState || jobState.sel === null || jobState.mode === 'std' || $('#tab-batch').classList.contains('hidden') || $('#dlg').open) return;
+  const t = e.target;
+  if (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox')) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); move(e.key === 'ArrowDown' ? 1 : -1); }
+});
+
+// The card below the review buttons: AI 판단 and the model scores, 근거 후보 (총칙 원문, 세부항목 규칙), past records.
+const FINE = ['JBNU-9-1-6-1', 'JBNU-9-1-6-2', 'JBNU-9-1-6-3', 'JBNU-9-1-6-4', 'JBNU-9-1-6-5'];
+function renderResult(r) {
+  const e = r.evidence, doc = jobState.doc;
+  const items = Object.fromEntries(doc.items.map(x => [x.id, x]));
+  const avg = (r.p[0] + r.p[1] + r.p[2]) / 3;
+  const score = (name, p) => `<div class="score"><span>${name}</span><div class="track"><div class="fill" style="width:${(p * 100).toFixed(1)}%"></div></div><span class="num">${pc(p)}</span></div>`;
+  const why = r.action === 2 ? '<p class="why hint">비공개 추천도 본문을 보고 확인해 주세요.</p>'
+    : `<p class="why warn"><b>사람이 공개구분을 정합니다</b>${esc(r.path_text || '')}</p>`;
+  const quotes = e.shown_codes.map(code => { const c = clauseOf(doc, code); return c ? `<blockquote class="src"><span class="lab">${code}호 ${esc(c.short)} ${esc(c.law_ref || '')} · 총칙 원문</span>${esc(c.text)}</blockquote>` : ''; }).join('');
+  const gates = FINE.map(id => {
+    const g = e.gate[id] || {}, x = items[id], name = x ? `${itemName(doc, x)} ${x.short}` : `${id.replace('JBNU-9-1-', '')} (이 판에 없음)`;
+    const cues = list => (list || []).map(t => `«${esc(t)}»`).join(' ');
+    let mark, txt;
+    if (e.shown_items.includes(id)) { mark = '<span class="mk good">후보</span>'; txt = `찾은 단서 ${cues(g.pos)}`; }
+    else if (g.blocked) { mark = '<span class="mk bad">보류</span>'; txt = `다른 뜻으로 볼 단서 ${cues(g.neg)}`; }
+    else if (g.supported) { mark = '<span class="mk warn">단서만 있음</span>'; txt = `단서 ${cues(g.pos)}는 있지만 후보에서 빠짐`; }
+    else { mark = '<span class="mk mute">단서 부족</span>'; txt = g.missing && g.missing.length ? `필요한 단서 없음: ${esc(g.missing.join(', '))}` : '단서 없음'; }
+    return `<div class="gate">${mark}<div><b>${esc(name)}</b><div class="hint">${txt}</div></div></div>`;
+  }).join('');
+  const past = jobState.past, near = r.near.map(([k, s]) => [past[k], s]).filter(x => x[0]);
+  const pub = near.filter(([p]) => p.decision !== '비공개').length;
+  const nb = near.map(([p, s]) => `<tr><td class="ttl">${esc(p.title)}<div class="hint">${esc(p.folder_title)}</div></td><td>${esc(p.department)}</td><td>${p.year}</td>
+    <td>${finalText(p.decision)}${p.codes ? ` <span class="hint">${esc(p.codes.split(',').map(c => c + '호').join('·'))}</span>` : ''}${p.limit_text ? `<div class="hint">제한: ${esc(p.limit_text)}</div>` : ''}</td><td class="num">${s.toFixed(2)}</td></tr>`).join('');
+  return `<section class="rs">
+      <h4>AI 판단 ${help('g-detail-ai')}</h4>
+      <div class="ailine"><span class="dec big${r.action === 2 ? '' : ' d-rv'}">${r.action === 2 ? '비공개 추천' : '검토 필요'}</span><span class="hint">공개 쪽 평균 ${pc(avg)}${r.rank ? `${VR}검토 순서 ${fmt(r.rank)}번` : ''}</span></div>
+      ${why}
+      ${r.dept_known ? '' : `<p class="why warn"><b>처음 보는 부서</b>'${esc(r.department || '부서 없음')}'은(는) 학습 때 없던 부서라 부서별 경향을 반영하지 못했습니다.</p>`}
+      <div class="scores"><div class="hint">모델별 공개 쪽 점수 (확률 아님)</div>${score('RoBERTa', r.p[0])}${score('TF-IDF', r.p[1])}${score('BGE', r.p[2])}</div>
+    </section>
+    <section class="rs">
+      <h4>근거 후보 ${help('g-detail-evidence')}</h4>
+      ${quotes || '<p class="hint" style="margin:0">제목·철명만으로 비공개 사유(호)를 특정하지 못했습니다. 비공개 사유가 없다는 뜻은 아닙니다.</p>'}
+      ${e.version_notes.length ? `<div class="warnbox">${e.version_notes.map(esc).join('<br>')}</div>` : ''}
+      <div class="hint" style="margin-top:14px">세부항목 업무맥락 규칙 (6-1~6-5)</div>
+      <div class="gates">${gates}</div>
+    </section>
+    <section class="rs">
+      <h4>비슷한 과거 기록 ${near.length}건 ${help('g-detail-past')}</h4>
+      ${near.length ? `<div class="tablewrap flat"><table><thead><tr><th>제목</th><th>부서</th><th>연도</th><th>최종 공개구분</th><th>유사도</th></tr></thead><tbody>${nb}</tbody></table></div>
+      <p class="hint" style="margin:8px 0 0">${near.length}건 중 공개·부분공개 ${pub}건${VR}평가연도 ${jobState.job.year}년보다 앞선 해의 기록만 보여 줍니다.</p>`
+        : '<p class="hint" style="margin:0">평가연도보다 앞선 과거 기록이 없습니다. 과거 기록 저장소에 최종 심의서를 등록해 주세요.</p>'}
+    </section>`;
+}
+
+// ---------- 유형 확정: 건마다 유형을 정하고, 유형 → 기록물철 → 건으로 묶어 본다 (서버: /jobs/<id>/types) ----------
+// jobState.types: {names, type[i], auto[i], check[i] (1 = 낱말 규칙과 분류기가 엇갈림, null = 모름), learned, confirmed}
+// jobState.tyv: the view (selected 유형, open 철, ticked rows, filter).
+const normFolder = s => String(s || '').replace(/\d+/g, '00').replace(/\s+/g, ' ').trim() || '(기록물철 없음)';
+async function loadTypes() {
+  const id = jobState.job.id;
+  try {
+    const t = await api(`/jobs/${id}/types`);
+    if (!jobState || jobState.job.id !== id) return null;
+    jobState.types = t;
+    jobState.stage.types = t.confirmed;
+    fillTypeFilter();
+    drawStages();
+    if (jobState.sel !== null && jobState.mode === 'list') renderSide();
+    return t;
+  } catch (err) { return null; }  // the list works without 유형
+}
+const typeCheck = (T, i) => T.check[i] === 1 && T.type[i] === T.auto[i];  // 엇갈렸고 아직 사람이 바꾸지 않음
+function fillTypeFilter() {
+  const T = jobState.types, el = $('#fType');
+  if (!T || !el) return;
+  const v = el.value, n = T.names.map(() => 0);
+  T.type.forEach(k => { n[k]++; });
+  const chk = T.type.filter((_, i) => typeCheck(T, i)).length;
+  el.innerHTML = '<option value="">모든 유형</option>' + T.names.map((x, k) => n[k] ? `<option value="${k}">${esc(x)} (${fmt(n[k])})</option>` : '').join('') +
+    (T.learned && chk ? `<option value="check">유형 확인 필요 (${fmt(chk)})</option>` : '');
+  el.value = [...el.options].some(o => o.value === v) ? v : '';
+}
+function typeGroups() {
+  const T = jobState.types, R = jobState.rows, by = T.names.map(() => new Map());
+  T.type.forEach((k, i) => {
+    const f = normFolder(R[i].folder_title), m = by[k];
+    if (!m.has(f)) m.set(f, []);
+    m.get(f).push(i);
+  });
+  return by;
+}
+async function openTypes() {
+  if (!jobState) return;
+  await flushStd();
+  setJobMode('types');
+  if (!jobState.tyv) jobState.tyv = {sel: null, open: new Set(), checked: new Set(), filter: '', limit: 40, more: {}};
+  if (!jobState.types) $('#typesView').innerHTML = '<div class="panel"><p class="hint">유형을 나누는 중…</p></div>';
+  const t = await loadTypes();
+  if (!jobState || jobState.mode !== 'types') return;
+  if (!t) { $('#typesView').innerHTML = '<div class="panel"><div class="err">유형을 불러오지 못했습니다. 화면을 새로 고쳐 주세요.</div></div>'; return; }
+  drawTypes();
+  $('#typesView').scrollIntoView({block: 'start'});
+}
+function drawTypes() {
+  const T = jobState.types, V = jobState.tyv, by = typeGroups();
+  const counts = by.map(m => [...m.values()].reduce((a, x) => a + x.length, 0));
+  if (V.sel === null || !counts[V.sel]) V.sel = Math.max(0, counts.findIndex(n => n > 0));
+  const moved = T.type.filter((k, i) => k !== T.auto[i]).length, chk = T.type.filter((_, i) => typeCheck(T, i)).length;
+  const c = T.confirmed;
+  $('#typesView').innerHTML = `<div class="panel">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <h3 style="margin:0;flex:1;min-width:200px">유형 확정 ${help('g-types')}</h3>
+      <div class="row"><span class="hint">${c ? `${esc(c.time)} 확정${c.by ? ` · ${esc(c.by)}` : ''}` : '확정 전'} ${help('g-types-confirm')}</span>
+        <button type="button" class="btn ghost" id="tyBack">← 기록 목록으로</button>
+        ${c ? '<button type="button" class="btn ghost" id="tyReopen">다시 정하기</button>' : '<button type="button" class="btn" id="tyConfirm">유형 확정</button>'}</div>
+    </div>
+    <div class="row" style="margin-top:10px;gap:14px;flex-wrap:wrap">
+      <span>사람이 바꾼 건 <b>${fmt(moved)}</b></span>
+      ${T.learned ? `<span>유형 확인 필요 <b${chk ? ' style="color:var(--warn)"' : ''}>${fmt(chk)}</b>건 ${help('g-types-check')}</span>` : `<span class="hint">유형 확인 필요 표시 없음 ${help('g-types-check')}</span>`}
+      <label class="hint" style="margin-left:auto">보기 <select id="tyFilter"><option value="">모든 기록물철</option>${T.learned ? `<option value="check"${V.filter === 'check' ? ' selected' : ''}>유형 확인 필요가 있는 철</option>` : ''}<option value="moved"${V.filter === 'moved' ? ' selected' : ''}>사람이 바꾼 건이 있는 철</option></select></label>
+    </div>
+  </div>
+  <div class="pwrap">
+    <div class="pnav tynav" id="tyNav"></div>
+    <div class="panel" id="tyForm" style="margin:0"></div>
+  </div>
+  <div class="tydock hidden" id="tyDock"><div class="batchbar" id="tyBar"></div><div id="tyMsg"></div></div>`;
+  $('#tyNav').innerHTML = T.names.map((x, k) => counts[k]
+    ? `<button data-k="${k}" class="${k === V.sel ? 'on' : ''}"><b>${esc(x)}</b><span>${fmt(counts[k])}건 · 철 ${fmt(by[k].size)}개</span></button>` : '').join('') + '<button id="typeCfg" style="margin-top:6px;border-top:1px solid var(--line);border-radius:0 0 6px 6px">⚙ 유형 나누기 설정</button>';
+  $('#tyNav').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { V.sel = +b.dataset.k; V.limit = 40; V.checked.clear(); drawTypes(); });
+  $('#typeCfg').onclick = openTypeConfig;
+  $('#tyBack').onclick = () => { setJobMode('list'); applyFilters(); if (jobState.sel !== null) renderSide(); };
+  $('#tyFilter').onchange = e => { V.filter = e.target.value; V.limit = 40; V.checked.clear(); drawTypes(); };
+  if ($('#tyConfirm')) $('#tyConfirm').onclick = confirmTypes;
+  if ($('#tyReopen')) $('#tyReopen').onclick = reopenTypes;
+  drawTypeBar();
+  drawTypeForm(by[V.sel]);
+}
+function drawTypeForm(groups) {
+  const T = jobState.types, V = jobState.tyv, R = jobState.rows, c = T.confirmed;
+  let list = [...groups.entries()].sort((a, b) => b[1].length - a[1].length || (a[0] < b[0] ? -1 : 1));
+  if (V.filter === 'check') list = list.filter(([, ix]) => ix.some(i => typeCheck(T, i)));
+  if (V.filter === 'moved') list = list.filter(([, ix]) => ix.some(i => T.type[i] !== T.auto[i]));
+  // 유형 칸: 확정 전에는 고르면 바로 옮기는 select (철 줄은 그 철의 이 유형 건 전체, 건 줄은 그 건만)
+  const pick = (attr, cur, tip) => c ? esc(T.names[cur])
+    : `<select class="tysel" ${attr} title="${tip}" aria-label="유형">${T.names.map((x, k) => `<option value="${k}"${k === cur ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+  const rowsOf = (f, ix) => {
+    const lim = V.more[f] || 50;
+    return `<tr class="sub"><td></td><td colspan="${c ? 4 : 3}"><div class="tablewrap flat"><table><thead><tr><th class="selcol"></th><th>행</th><th>제목</th><th>부서</th><th>생산</th><th>유형</th><th></th></tr></thead><tbody>
+      ${ix.slice(0, lim).map(i => { const r = R[i], moved = T.type[i] !== T.auto[i];
+        return `<tr><td class="selcol"><input type="checkbox" data-r="${i}"${V.checked.has(i) ? ' checked' : ''}${c ? ' disabled' : ''}></td><td class="num">${r.row}</td><td class="ttl">${esc(r.title)}</td><td>${esc(r.department)}</td><td style="white-space:nowrap">${esc(r.date || '')}</td>
+          <td>${pick(`data-rt="${i}"`, T.type[i], '이 건만 옮깁니다')}</td>
+          <td style="white-space:nowrap">${moved ? `<span class="mk chg">사람이 바꿈</span> <span class="hint">제안: ${esc(T.names[T.auto[i]])}</span>` : typeCheck(T, i) ? '<span class="mk warn">유형 확인 필요</span>' : ''}</td></tr>`; }).join('')}
+      </tbody></table></div>${ix.length > lim ? `<button type="button" class="btn ghost small" data-more="${esc(f)}" style="margin-top:6px">${fmt(ix.length - lim)}건 더 보기</button>` : ''}</td></tr>`;
+  };
+  const shown = list.slice(0, V.limit);
+  $('#tyForm').innerHTML = `<h3 style="margin-top:0">${esc(T.names[V.sel])} <span class="hint">${fmt(list.reduce((a, [, ix]) => a + ix.length, 0))}건 · 기록물철 ${fmt(list.length)}개</span></h3>
+    ${list.length ? `<div class="tablewrap"><table class="jt"><thead><tr><th class="selcol"></th><th>기록물철 · 부서 · 주요 건제목</th><th>건수</th><th>유형 ${c ? '' : help('g-types-move')}</th>${c ? `<th>${help('g-types-decide')}</th>` : ''}</tr></thead><tbody>
+    ${shown.map(([f, ix]) => {
+      const r0 = R[ix[0]], depts = [...new Set(ix.map(i => R[i].department || '부서 없음'))], ck = ix.some(i => typeCheck(T, i));
+      const mv = ix.some(i => T.type[i] !== T.auto[i]), all = ix.every(i => V.checked.has(i));
+      const titles = [...new Set(ix.map(i => normFolder(R[i].title)))].slice(0, 2);
+      return `<tr><td class="selcol"><input type="checkbox" data-f="${esc(f)}"${all ? ' checked' : ''}${c ? ' disabled' : ''} title="이 철의 ${fmt(ix.length)}건 모두 고르기"></td>
+        <td class="tyfold" data-open="${esc(f)}"><button type="button" class="tyname" aria-expanded="${V.open.has(f)}">${esc(r0.folder_title || '(기록물철 없음)')}</button><div class="hint">${esc(depts[0])}${depts.length > 1 ? ` 등 ${depts.length}개 부서` : ''}</div><div class="hint ttl">${titles.map(esc).join(' / ')}</div></td>
+        <td class="num">${fmt(ix.length)}</td>
+        <td>${pick(`data-ft="${esc(f)}"`, V.sel, `이 철에서 이 유형인 ${fmt(ix.length)}건을 모두 옮깁니다`)}${ck || mv ? `<div class="tymarks">${ck ? '<span class="mk warn" title="이 철에 유형 확인 필요인 건이 있습니다">확인 필요</span>' : ''}${mv ? '<span class="mk chg" title="다른 유형에서 사람이 옮겨 온 건이 있습니다">사람이 바꿈</span>' : ''}</div>` : ''}</td>
+        ${c ? `<td style="white-space:nowrap"><button type="button" class="btn small" data-decide="${esc(f)}" title="이 유형·철의 ${fmt(ix.length)}건을 한꺼번에 확정·변경">공개구분 정하기</button></td>` : ''}</tr>
+        ${V.open.has(f) ? rowsOf(f, ix) : ''}`;
+    }).join('')}</tbody></table></div>${list.length > V.limit ? `<button type="button" class="btn ghost small" id="tyMore" style="margin-top:8px">${fmt(list.length - V.limit)}개 더 보기</button>` : ''}`
+    : '<p class="hint">이 보기에 해당하는 기록물철이 없습니다.</p>'}`;
+  const groupOf = f => groups.get(f) || [];
+  // after a redraw of the table, put the keyboard focus back on the same control (true if found)
+  const refocus = q => { const n = $('#tyForm').querySelector(q); if (n) n.focus({preventScroll: true}); return !!n; };
+  $('#tyForm').onclick = e => {
+    const o = e.target.closest('[data-open]'), d = e.target.closest('[data-decide]'), m = e.target.closest('[data-more]');
+    if (o) {
+      const sel = getSelection();
+      if (e.detail > 1 || (!sel.isCollapsed && o.contains(sel.anchorNode))) return;  // 두 번 누르기·글자 고르기는 열고 닫지 않음
+      const f = o.dataset.open; if (V.open.has(f)) V.open.delete(f); else V.open.add(f);
+      drawTypeForm(groups);
+      refocus(`[data-open="${CSS.escape(f)}"] .tyname`);
+    }
+    if (m) { const f = m.dataset.more; V.more[f] = (V.more[f] || 50) + 200; drawTypeForm(groups); refocus(`[data-more="${CSS.escape(f)}"]`) || refocus(`[data-open="${CSS.escape(f)}"] .tyname`); }
+    if (d) decideGroup(groupOf(d.dataset.decide), `${T.names[V.sel]} · ${R[groupOf(d.dataset.decide)[0]].folder_title || '(기록물철 없음)'}`);
+    if (e.target.id === 'tyMore') { V.limit += 60; drawTypeForm(groups); refocus('#tyMore'); }
+  };
+  // 유형 칸: a mouse pick moves at once. A closed <select> also changes on arrow / type-ahead keys (Chrome on Windows),
+  // so a keyboard pick moves on Enter or when the focus leaves; Escape puts it back.
+  const savedTy = s => s.dataset.ft !== undefined ? V.sel : T.type[+s.dataset.rt];
+  const commitTy = s => {
+    delete s.dataset.kb;
+    if (+s.value !== savedTy(s)) moveTypes(s.dataset.ft !== undefined ? groupOf(s.dataset.ft) : [+s.dataset.rt], +s.value);
+  };
+  $('#tyForm').querySelectorAll('.tysel').forEach(s => {
+    s.onmousedown = () => { delete s.dataset.kb; };
+    s.onkeydown = e => {
+      if (e.key === 'Enter') { e.preventDefault(); commitTy(s); }
+      else if (e.key === 'Escape') { s.value = String(savedTy(s)); delete s.dataset.kb; }
+      else if (/^(Arrow|Home$|End$|Page)/.test(e.key) || e.key.length === 1) s.dataset.kb = '1';
+    };
+    s.onblur = () => { if (s.dataset.kb) commitTy(s); };
+  });
+  $('#tyForm').onchange = e => {
+    const s = e.target.closest('.tysel');
+    if (s) { if (!s.dataset.kb) commitTy(s); return; }
+    const f = e.target.closest('[data-f]'), r = e.target.closest('[data-r]');
+    if (f) groupOf(f.dataset.f).forEach(i => e.target.checked ? V.checked.add(i) : V.checked.delete(i));
+    if (r) { if (e.target.checked) V.checked.add(+r.dataset.r); else V.checked.delete(+r.dataset.r); }
+    if (f || r) { drawTypeBar(); if (f) { drawTypeForm(groups); refocus(`[data-f="${CSS.escape(f.dataset.f)}"]`); } }
+  };
+}
+// The bar at the bottom of the screen (sticky): 고른 건 한꺼번에 옮기기 + 옮긴 결과·물음. Hidden when both are empty.
+function syncTyDock() {
+  const d = $('#tyDock');
+  if (d) d.classList.toggle('hidden', !$('#tyBar').innerHTML.trim() && !$('#tyMsg').innerHTML.trim());
+}
+function setTyMsg(html) {
+  if (!$('#tyMsg')) return;
+  $('#tyMsg').innerHTML = html;
+  if ($('#tyMsgX')) $('#tyMsgX').onclick = () => setTyMsg('');
+  syncTyDock();
+}
+const tyErr = err => setTyMsg(`<div class="err">${esc(err.message || err)} <button type="button" class="btn ghost small" id="tyMsgX">닫기</button></div>`);
+function drawTypeBar() {
+  const T = jobState.types, V = jobState.tyv, n = V.checked.size;
+  $('#tyBar').innerHTML = n && !T.confirmed ? `<b>${fmt(n)}건 선택</b>
+      <select id="tyTo">${T.names.map((x, k) => `<option value="${k}"${k === V.sel ? ' disabled' : ''}>${esc(x)}</option>`).join('')}</select>
+      <button type="button" class="btn small" id="tyMove">이 유형으로 옮기기</button>
+      <button type="button" class="btn ghost small" id="tyNone" style="margin-left:auto">선택 해제</button>` : '';
+  syncTyDock();
+  if (!n || T.confirmed) return;
+  const other = T.names.findIndex((_, k) => k !== V.sel);
+  $('#tyTo').value = String(V.to != null && V.to !== V.sel && V.to < T.names.length ? V.to : other);
+  $('#tyTo').onchange = e => { V.to = +e.target.value; };
+  $('#tyMove').onclick = () => moveTypes([...V.checked], +$('#tyTo').value);
+  $('#tyNone').onclick = () => { V.checked.clear(); drawTypes(); };
+}
+// Move rows to one 유형, then offer the rest of the same 철 that is still where these rows were (사람이 고친 것을 퍼뜨리기).
+async function moveTypes(idx, to, quiet) {
+  const T = jobState.types, V = jobState.tyv, R = jobState.rows;
+  const from = new Map(idx.map(i => [i, T.type[i]]));
+  try {
+    const out = await api(`/jobs/${jobState.job.id}/types`, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({rows: idx, type: T.names[to]})});
+    idx.forEach(i => { T.type[i] = to; });
+    T.changed = out.changed;
+  } catch (err) { drawTypes(); tyErr(err); return; }  // redraw puts a failed select back on the saved 유형
+  idx.forEach(i => V.checked.delete(i));
+  const moved = new Set(idx), folders = new Map();
+  const hasFolder = i => String(R[i].folder_title || '').trim() !== '';  // 철 없는 건끼리는 같은 철이 아님
+  idx.filter(hasFolder).forEach(i => folders.set(`${normFolder(R[i].folder_title)}\u0000${from.get(i)}`, from.get(i)));
+  const rest = R.map((r, i) => i).filter(i => !moved.has(i) && T.type[i] !== to && hasFolder(i) && folders.has(`${normFolder(R[i].folder_title)}\u0000${T.type[i]}`));
+  fillTypeFilter();
+  drawTypes();
+  const done = `<div class="goodbox"><span>${fmt(idx.length)}건을 <b>${esc(T.names[to])}</b>${ro(T.names[to])} 옮겼습니다.`;
+  setTyMsg(rest.length && !quiet
+    ? `${done} 같은 철에 남은 <b>${fmt(rest.length)}건</b>도 옮길까요?</span>
+        <button type="button" class="btn small" id="tyRest">${fmt(rest.length)}건도 옮기기</button>
+        <button type="button" class="btn ghost small" id="tyRestShow">그 건 보기</button>
+        <button type="button" class="btn ghost small" id="tyMsgX" style="margin-left:auto">닫기</button></div>`
+    : `${done}</span><button type="button" class="btn ghost small" id="tyMsgX" style="margin-left:auto">닫기</button></div>`);
+  if ($('#tyRest')) $('#tyRest').onclick = () => moveTypes(rest, to, true);
+  if ($('#tyRestShow')) $('#tyRestShow').onclick = () => {
+    V.sel = T.type[rest[0]]; V.filter = ''; V.to = to; V.checked.clear();
+    const fs = new Set(rest.filter(i => T.type[i] === V.sel).map(i => normFolder(R[i].folder_title)));
+    const order = [...typeGroups()[V.sel].entries()].sort((a, b) => b[1].length - a[1].length || (a[0] < b[0] ? -1 : 1)).map(([k]) => k);
+    fs.forEach(f => V.open.add(f));
+    V.limit = Math.max(V.limit, ...[...fs].map(f => order.indexOf(f) + 1));
+    rest.filter(i => T.type[i] === V.sel).forEach(i => V.checked.add(i));
+    drawTypes();
+    const b = $('#tyForm').querySelector(`[data-open="${CSS.escape([...fs][0])}"]`);
+    if (b) b.closest('tr').scrollIntoView({block: 'center'});
+  };
+}
+async function confirmTypes() {
+  const T = jobState.types, chk = T.type.filter((_, i) => typeCheck(T, i)).length;
+  if (chk && !confirm(`유형 확인 필요가 ${fmt(chk)}건 남아 있습니다. 지금 유형대로 확정할까요?`)) return;
+  try {
+    const out = await api(`/jobs/${jobState.job.id}/types/confirm`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({reviewer: $('#reviewer').value.trim()})});
+    T.confirmed = out.confirmed; jobState.stage.types = out.confirmed;
+    await loadTypes();  // the frozen 유형 as saved
+    drawStages();
+    if (jobState && jobState.mode === 'types') drawTypes();
+    if (!$('#tab-history').classList.contains('hidden')) loadHistory();
+  } catch (err) { tyErr(err); }
+}
+async function reopenTypes() {
+  try {
+    await api(`/jobs/${jobState.job.id}/types/confirm`, {method: 'DELETE'});
+    jobState.types.confirmed = null; jobState.stage.types = null;
+    // reopened = the person's moves + the current 유형표 (names can change), not the frozen copy
+    if (await loadTypes()) jobState.tyv.checked.clear();
+    drawStages();
+    if (jobState && jobState.mode === 'types') drawTypes();
+  } catch (err) { tyErr(err); }
+}
+// 공개구분 정하기 for one 유형·철: the list shows only its rows, all ticked, with the 일괄 확정·변경 form open (undoable).
+function decideGroup(idx, label) {
+  setJobMode('list');
+  showRows('');
+  jobState.only = {label, rows: new Set(idx), back: {label: '← 유형별 보기로', go: () => { jobState.only = null; openTypes(); }}};
+  idx.forEach(i => jobState.checked.add(i));
+  applyFilters();
+  if (jobState.sel !== null) renderSide();  // the card shows the 유형 that may have just changed
+  openBatch(idx.every(i => canConfirm(jobState.rows[i])) ? 'confirm' : 'change');
+  $('#listSplit').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+// ---------- 공개재분류 기준서 ----------
+const STD_FIELDS = [
+  ['대상 기록물', [['dept', '생산기관 및 처리부서', 1], ['titles', '기록물 제목', 2], ['years', '생산년도', 1], ['count', '수량', 1]]],
+  ['기록물 내용', [['overview', '개요', 3], ['details', '기록물 상세내용', 14]]],
+  ['재분류 결과', [['history', '기존 공개이력', 1], ['opinion', '재분류 검토의견', 10], ['info', '비공개 대상정보', 4]]],
+];
+let STD = null, stdTimer = null;
+function setJobMode(mode) {
+  jobState.mode = mode;
+  ['#listHead', '#listSplit'].forEach(id => $(id).classList.toggle('hidden', mode !== 'list'));
+  $('#stdView').classList.toggle('hidden', mode !== 'std');
+  $('#typesView').classList.toggle('hidden', mode !== 'types');
+  $('#stdBtn').classList.toggle('hidden', mode === 'std');
+  $('#typesBtn').classList.toggle('hidden', mode === 'types');
+}
+async function openStandard() {
+  setJobMode('std');
+  const id = jobState.job.id;
+  $('#stdView').innerHTML = '<div class="panel"><p class="hint">기준서 초안을 만드는 중…</p></div>';
+  try {
+    await flushStd();
+    const data = await api(`/jobs/${id}/standard`);
+    if (!jobState || jobState.job.id !== id || jobState.mode !== 'std') return;
+    const sel = STD && STD.jobId === id ? STD.sel : 0;
+    STD = {...data, jobId: id, sel: Math.max(0, Math.min(sel, data.sections.length - 1))};
+    drawStandard();
+    $('#stdView').scrollIntoView({block: 'start'});
+  } catch (err) { $('#stdView').innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+}
+function drawStandard() {
+  const hidden = Object.keys(STD.hidden || {});
+  $('#stdView').innerHTML = `<div class="panel">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div style="flex:1;min-width:260px"><h3 style="margin:0">공개재분류 기준서 작성</h3>
+        <div class="hint">추진계획의 기준서 서식(■ 대상 기록물 · ■ 기록물 내용 · ■ 재분류 결과)대로 기록물 유형마다 한 장씩 씁니다. 칸마다 자동 초안이 들어 있고, 고치면 바로 저장됩니다.</div></div>
+      <div class="row"><span class="hint" id="stdSaved">${STD.updated ? `마지막 저장 ${esc(STD.updated)}` : ''}</span>
+        <button class="btn ghost" id="stdBack">← 기록 목록으로</button>
+        <a class="btn" id="stdDown" href="${API}/jobs/${STD.jobId}/download?format=standard">기준서 받기 (한글)</a></div>
+    </div>
+    <div class="f" style="margin-top:12px"><label for="stdTitle">문서 제목</label><input id="stdTitle" placeholder="${esc(STD.title_draft)}"></div>
+    <p class="hint" style="margin:8px 0 0">유형은 <b>유형 확정</b> 단계에서 정한 것을 씁니다(확정 전이면 자동 제안). 초안의 공개·부분공개는 <b>사람이 확인(확정·변경)한 기록</b>과 <b>과거 재분류 결과</b>만 적습니다. AI는 비공개 사유(호) 후보만 보탭니다. 기록 목록에서 더 확인한 뒤 다시 열면 초안이 새로 채워지고, 직접 고친 칸은 그대로 남습니다. 받은 파일은 한글(.hwpx) 문서이며, 기관에서 쓰던 기준서 한글 파일의 모양을 그대로 따릅니다.</p>
+    ${hidden.length ? `<div class="warnbox">지금 유형에 없는 이름으로 고쳐 둔 내용이 있습니다: ${hidden.map(esc).join(', ')}. 유형 나누기 설정에서 그 이름을 되살리면 다시 보입니다.</div>` : ''}
+  </div>
+  <div class="pwrap">
+    <div class="pnav" id="stdNav"></div>
+    <div class="panel" id="stdForm" style="margin:0"></div>
+  </div>`;
+  $('#stdTitle').value = STD.title || '';
+  $('#stdTitle').addEventListener('input', e => { STD.title = e.target.value; queueStdSave(); });
+  $('#stdBack').onclick = () => { flushStd(); setJobMode('list'); };
+  $('#stdDown').onclick = async e => { if (stdTimer) { e.preventDefault(); await flushStd(); location.href = e.currentTarget.href; } };
+  drawStdNav();
+  drawStdForm();
+}
+function drawStdNav() {
+  $('#stdNav').innerHTML = STD.sections.map((s, k) => `<button data-k="${k}" class="${k === STD.sel ? 'on' : ''}">${k + 1}. ${esc(s.name)}${Object.keys(s.saved).length ? ' ✎' : ''}<br><span>${fmt(s.n)}건 · 확인 ${fmt(s.reviewed)}건</span></button>`).join('') +
+    '<button id="typeCfg" style="margin-top:6px;border-top:1px solid var(--line);border-radius:0 0 6px 6px">⚙ 유형 나누기 설정</button>';
+  $('#stdNav').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { STD.sel = +b.dataset.k; drawStdNav(); drawStdForm(); });
+  $('#typeCfg').onclick = openTypeConfig;
+}
+function drawStdForm() {
+  const s = STD.sections[STD.sel];
+  if (!s) { $('#stdForm').innerHTML = '<p class="hint">기록이 없습니다.</p>'; return; }
+  const typeline = STD.types.map(n => `${n === s.name ? '■' : '□'}${esc(n)}`).join(' ');
+  const field = ([f, label, rows]) => `<div class="lab${f in s.saved ? ' edited' : ''}" data-lab="${f}"><span>${label}</span>${f in s.saved ? `<a href="#" data-reset="${f}">자동 초안으로</a>` : ''}</div>
+    <div class="val">${rows > 1 ? `<textarea data-f="${f}" rows="${rows}"></textarea>` : `<input data-f="${f}">`}</div>`;
+  const human = h => ['공개', '부분공개', '비공개'].filter(d => h[d]).map(d => `${d} ${fmt(h[d])}`).join('<br>') || '없음';
+  $('#stdForm').innerHTML = `<h3>${STD.sel + 1}. ${esc(s.name)}</h3>
+    ${STD_FIELDS.map(([g, fs], gi) => `<div class="stdgroup">■ ${g}</div><div class="stdtable">${gi === 0 ? `<div class="lab"><span>기록물 유형</span></div><div class="val"><div class="typeline">${typeline}</div></div>` : ''}${fs.map(field).join('')}</div>`).join('')}
+    <details class="more" open><summary>이 유형의 기록물철 ${fmt(s.n_folders)}개${s.n_folders > s.folders.length ? ` 중 건수 많은 ${s.folders.length}개` : ''} — 검토의견을 쓸 때 참고</summary>
+      <div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>기록물철 · 부서 · 주요 건제목</th><th>건수</th><th>AI 판단</th><th>근거 후보 호</th><th>사람 확인</th><th>과거 재분류 (같은 철)</th><th></th></tr></thead><tbody>
+      ${s.folders.slice(0, STD.allFolders ? undefined : 15).map((f, j) => `<tr><td><b>${esc(f.title)}</b><div class="hint">${esc(f.dept)}</div><div class="hint">${f.titles.map(esc).join(' / ')}</div></td><td class="num">${fmt(f.n)}</td>
+        <td class="hint" style="white-space:nowrap">비공개 추천 ${fmt(f.ai_np)}<br>검토 필요 ${fmt(f.ai_rv)}</td><td class="hint">${esc(f.cand || '특정 못 함')}</td>
+        <td class="hint" style="white-space:nowrap">${human(f.human)}</td><td class="hint">${esc(f.past.replace(/^과거 재분류/, '').replace(' 같은 철:', '')) || '없음'}</td>
+        <td><button class="btn ghost small" data-folder="${j}" style="white-space:nowrap">목록에서 보기</button></td></tr>`).join('')}
+      </tbody></table></div>${!STD.allFolders && s.folders.length > 15 ? `<button class="btn ghost small" id="stdMore" style="margin-top:8px">${s.folders.length - 15}개 더 보기</button>` : ''}</details>`;
+  if ($('#stdMore')) $('#stdMore').onclick = () => { STD.allFolders = true; drawStdForm(); };
+  $('#stdForm').querySelectorAll('[data-f]').forEach(el => {
+    const f = el.dataset.f;
+    el.value = f in s.saved ? s.saved[f] : s.draft[f];
+    el.addEventListener('input', () => {
+      if (el.value === s.draft[f]) delete s.saved[f]; else s.saved[f] = el.value;
+      markStdEdited(f);
+      queueStdSave();
+    });
+  });
+  $('#stdForm').onclick = e => {
+    const a = e.target.closest('[data-reset]'), b = e.target.closest('[data-folder]');
+    if (a) {
+      e.preventDefault();
+      const f = a.dataset.reset;
+      delete s.saved[f];
+      $(`#stdForm [data-f="${f}"]`).value = s.draft[f];
+      markStdEdited(f);
+      queueStdSave();
+    }
+    if (b) {
+      flushStd();
+      setJobMode('list');
+      clearSelection();
+      $('#q').value = s.folders[+b.dataset.folder].raw;
+      applyFilters();
+      $('#listSplit').scrollIntoView({behavior: 'smooth', block: 'start'});
+    }
+  };
+}
+function markStdEdited(f) {
+  const s = STD.sections[STD.sel], lab = $(`#stdForm [data-lab="${f}"]`), on = f in s.saved, a = lab.querySelector('[data-reset]');
+  lab.classList.toggle('edited', on);
+  if (on && !a) lab.insertAdjacentHTML('beforeend', `<a href="#" data-reset="${f}">자동 초안으로</a>`);
+  if (!on && a) a.remove();
+  drawStdNav();
+}
+function queueStdSave() {
+  clearTimeout(stdTimer);
+  const el = $('#stdSaved');
+  if (el) el.textContent = '저장 중…';
+  stdTimer = setTimeout(flushStd, 700);
+}
+function stdBody() {
+  const sections = {...(STD.hidden || {})};
+  STD.sections.forEach(s => { if (Object.keys(s.saved).length) sections[s.name] = s.saved; });
+  return JSON.stringify({title: (STD.title || '').trim(), sections});
+}
+async function flushStd() {
+  if (!stdTimer || !STD) return;
+  clearTimeout(stdTimer);
+  stdTimer = null;
+  try {
+    const r = await api(`/jobs/${STD.jobId}/standard`, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: stdBody()});
+    STD.updated = r.updated;
+    const el = $('#stdSaved');
+    if (el) el.textContent = `저장됨 ${r.updated}`;
+  } catch (err) {
+    const el = $('#stdSaved');
+    if (el) el.innerHTML = `<span style="color:var(--bad)">저장 실패: ${esc(err.message)}</span>`;
+  }
+}
+window.addEventListener('beforeunload', () => {
+  if (stdTimer && STD) fetch(`${API}/jobs/${STD.jobId}/standard`, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: stdBody(), keepalive: true});
+});
+async function openTypeConfig() {
+  await flushStd();
+  let cfg;
+  try { cfg = await api('/record-types'); } catch (err) { alert(err.message); return; }
+  const known = cfg.past_labels || {};
+  const row = t => `<div class="typerow t4"><input class="tname" value="${esc(t.name)}" placeholder="유형 이름" maxlength="30">
+    <textarea class="tkw" rows="3" placeholder="낱말을 쉼표로 나눠 적기 (예: 감사, 국정감사, 행정지도)">${esc(t.keywords.join(', '))}</textarea>
+    <input class="tfrom" value="${esc((t.from || []).join(', '))}" placeholder="과거 유형 이름 (예: 감사, 민원·소송)" title="과거 담당자가 이 유형을 다른 이름으로 썼다면 그 이름">
+    <button type="button" class="btn ghost small tdel">빼기</button></div>`;
+  // 과거 유형 이름 that no type takes (by its own name or its 과거 이름): the learner's suggestions for them are dropped.
+  const loose = () => {
+    const rows = [...document.querySelectorAll('#typeRows .typerow')];
+    const taken = new Set([cfg.other, ...rows.flatMap(r => [r.querySelector('.tname').value.trim(), ...r.querySelector('.tfrom').value.split(',').map(x => x.trim())])]);
+    const out = Object.keys(known).filter(x => !taken.has(x));
+    $('#typeLoose').innerHTML = out.length ? `<div class="warnbox">어느 유형에도 연결되지 않은 과거 유형: ${out.map(x => `<b>${esc(x)}</b> ${fmt(known[x])}건`).join(' · ')} ${help('g-types-config')}</div>` : '';
+  };
+  $('#dlgTitle').textContent = '유형 나누기 설정';
+  $('#dlgBody').innerHTML = `<p class="hint" style="margin-top:0">${cfg.default ? '기본값(2024년 유형별 분류 방식)' : `마지막 변경 ${esc(cfg.updated || '')}`}${VR}적용: 유형 확정 전인 모든 작업 ${help('g-types-config')}</p>
+    <p class="hint">과거 기록 저장소의 과거 유형: ${Object.keys(known).length ? Object.entries(known).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${esc(k)} ${fmt(n)}`).join(' · ') : '아직 없음'}</p>
+    <div class="typerow t4 typehead hint"><span>유형 이름</span><span>낱말</span><span>과거 유형 이름</span><span></span></div>
+    <div id="typeRows">${cfg.types.map(row).join('')}</div>
+    <div id="typeLoose"></div>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn ghost small" id="typeAdd">유형 추가</button>
+      ${cfg.default ? '' : '<button type="button" class="btn ghost small" id="typeReset">기본값으로 되돌리기</button>'}
+      <span style="flex:1"></span><button type="button" class="btn" id="typeSave">저장하고 다시 나누기</button></div>
+    <div id="typeMsg"></div>`;
+  const back = () => { $('#dlg').close(); if (jobState && jobState.mode === 'types') { jobState.types = null; openTypes(); } else openStandard(); };
+  $('#typeRows').onclick = e => { const d = e.target.closest('.tdel'); if (d) { d.closest('.typerow').remove(); loose(); } };
+  $('#typeRows').oninput = loose;
+  $('#typeAdd').onclick = () => { $('#typeRows').insertAdjacentHTML('beforeend', row({name: '', keywords: [], from: []})); $('#typeRows .typerow:last-child .tname').focus(); };
+  if ($('#typeReset')) $('#typeReset').onclick = async () => {
+    if (!confirm('유형 나누기를 기본값으로 되돌릴까요? 유형 확정 전인 모든 작업에 적용됩니다.')) return;
+    try { await api('/record-types', {method: 'DELETE'}); back(); } catch (err) { showErr('#typeMsg', err); }
+  };
+  $('#typeSave').onclick = async () => {
+    const types = [...document.querySelectorAll('#typeRows .typerow')].map(r => ({name: r.querySelector('.tname').value.trim(),
+      keywords: r.querySelector('.tkw').value.split(/[,\n]/).map(x => x.trim()).filter(Boolean),
+      from: r.querySelector('.tfrom').value.split(',').map(x => x.trim()).filter(Boolean)}));
+    try {
+      await api('/record-types', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({types})});
+      back();
+    } catch (err) { showErr('#typeMsg', err); }
+  };
+  loose();
+  $('#dlg').showModal();
+}
+
+// ---------- 심의서(최종): say what the file will hold before it is downloaded (records not yet reviewed, 부서 시트) ----------
+async function openReviewDownload(jobId) {
+  let p;
+  try { p = await api(`/jobs/${jobId}/review-plan`); } catch (err) { alert(err.message); return; }
+  const url = `${API}/jobs/${jobId}/download?format=review`;
+  if (!p.unreviewed && !p.unlisted.length) { location.href = url; afterDownload(jobId); return; }
+  $('#dlgTitle').textContent = '심의서(최종) 내려받기';
+  $('#dlgBody').innerHTML = `<dl class="dlfacts">
+      <dt>파일</dt><dd><b>${esc(p.file_name)}</b></dd>
+      <dt>기록</dt><dd>${fmt(p.n)}건${VR}부서 시트 ${fmt(p.sheets.length)}개 + 총괄</dd>
+      <dt>확인</dt><dd>${fmt(p.n - p.unreviewed)}건 확인${p.unreviewed ? `${VR}<b style="color:var(--warn)">미확인 ${fmt(p.unreviewed)}건</b>` : ''}</dd>
+    </dl>
+    ${p.unreviewed ? `<div class="warnbox">아직 확인하지 않은 <b>${fmt(p.unreviewed)}건</b>은 전문요원 의견 칸이 비어 있는 채로 들어갑니다. 총괄 시트에는 <b>미확인</b> 칸이 붙습니다. ${help('g-download-review')}</div>` : ''}
+    ${p.unlisted.length ? `<div class="ok"><b>부서 시트 묶기 표에 없는 생산부서 ${fmt(p.unlisted.length)}개</b>는 아래처럼 넣습니다. 맞지 않으면 표를 고쳐 주세요. ${help('g-sheets')}
+      <div class="tablewrap checklist"><table><thead><tr><th>생산부서</th><th>들어갈 시트</th><th>건수</th></tr></thead><tbody>${
+        p.unlisted.map(u => `<tr><td>${esc(u.department)}</td><td>${esc(u.sheet)}${u.new_sheet ? ' <span class="hint">(새 시트)</span>' : ''}</td><td class="num">${fmt(u.n)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+    <div class="row" style="margin-top:14px"><a class="btn" id="dlGo" href="${url}">이대로 내려받기</a>
+      <button type="button" class="btn ghost" id="dlSheets">부서 시트 묶기 고치기</button>
+      <button type="button" class="btn ghost" onclick="dlg.close()">닫기</button></div>`;
+  $('#dlGo').onclick = () => { $('#dlg').close(); afterDownload(jobId); };
+  $('#dlSheets').onclick = () => openSheetConfig(jobId);
+  if (!$('#dlg').open) $('#dlg').showModal();
+}
+async function openSheetConfig(jobId) {
+  let cfg;
+  try { cfg = await api('/review-sheets'); } catch (err) { alert(err.message); return; }
+  const row = s => `<div class="typerow"><input class="sname" value="${esc(s.name)}" placeholder="시트 이름" maxlength="31">
+    <textarea class="sdep" rows="2" placeholder="생산부서를 한 줄에 하나씩 (예: 교무처 학사관리과)">${esc(s.departments.join('\n'))}</textarea>
+    <button type="button" class="btn ghost small sdel">빼기</button></div>`;
+  $('#dlgTitle').textContent = '부서 시트 묶기';
+  $('#dlgBody').innerHTML = `<p class="hint" style="margin-top:0">심의서(최종)의 부서 시트마다 어떤 생산부서(원본 목록의 이름 그대로)를 넣을지 정합니다. 시트 순서가 총괄 시트의 순서입니다.
+    이 표는 <b>모든 작업</b>의 심의서에 같이 쓰입니다. ${cfg.default ? '지금은 기본값(2024년 심의서(최종)의 시트 43개)입니다.' : `마지막 변경 ${esc(cfg.updated || '')}.`} ${help('g-sheets')}</p>
+    <div id="sheetRows">${cfg.sheets.map(row).join('')}</div>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn ghost small" id="sheetAdd">시트 추가</button>
+      ${cfg.default ? '' : '<button type="button" class="btn ghost small" id="sheetReset">기본값으로 되돌리기</button>'}
+      <span style="flex:1"></span><button type="button" class="btn" id="sheetSave">저장</button></div>
+    <div id="sheetMsg"></div>`;
+  const back = () => jobId ? openReviewDownload(jobId) : $('#dlg').close();
+  $('#sheetRows').onclick = e => { const d = e.target.closest('.sdel'); if (d) d.closest('.typerow').remove(); };
+  $('#sheetAdd').onclick = () => { $('#sheetRows').insertAdjacentHTML('beforeend', row({name: '', departments: []})); $('#sheetRows .typerow:last-child .sname').focus(); };
+  if ($('#sheetReset')) $('#sheetReset').onclick = async () => {
+    if (!confirm('부서 시트 묶기를 기본값(2024년 심의서)으로 되돌릴까요? 모든 작업의 심의서에 적용됩니다.')) return;
+    try { await api('/review-sheets', {method: 'DELETE'}); back(); } catch (err) { showErr('#sheetMsg', err); }
+  };
+  $('#sheetSave').onclick = async () => {
+    const sheets = [...document.querySelectorAll('#sheetRows .typerow')].map(r => ({name: r.querySelector('.sname').value.trim(),
+      departments: r.querySelector('.sdep').value.split('\n').map(x => x.trim()).filter(Boolean)}));
+    try { await api('/review-sheets', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({sheets})}); back(); }
+    catch (err) { showErr('#sheetMsg', err); }
+  };
+  if (!$('#dlg').open) $('#dlg').showModal();
+  $('#dlgBody').scrollTop = 0;
+}
+
+// ---------- history ----------
+const jobTitle = j => j.name || j.filename.replace(/\.[^.]+$/, '');
+function jobConditions(j) {
+  const parts = [`평가연도 ${j.year}`];
+  if (j.production_year) parts.push(`생산연도 ${j.production_year}`);
+  if (j.criteria_version) parts.push(`세부기준 ${critLabel(j.criteria_version)}${j.criteria_chosen ? ' (직접 선택)' : ''}`);
+  if (j.case_years && j.case_years.length) parts.push(`비슷한 과거 기록 ${j.case_years[0]}~${j.case_years[j.case_years.length - 1]}년`);
+  return parts;
+}
+const STATUS = {queued: '대기', running: '처리 중', done: '완료', failed: '실패'};
+async function loadHistory() {
+  try {
+    const jobs = await api('/jobs');
+    $('#historyList').innerHTML = jobs.length ? `<div class="tablewrap"><table><thead><tr><th>올린 시각</th><th>파일</th><th>판정 조건</th><th>건수</th><th>비공개 추천</th><th>진행 ${help('g-stages')}</th><th></th></tr></thead><tbody>${
+      jobs.map(j => `<tr><td>${new Date(j.created * 1000).toLocaleString('ko-KR')}</td><td><b>${esc(jobTitle(j))}</b>${j.name ? `<div class="hint">원래 파일: ${esc(j.filename)}</div>` : ''}<div><a href="#" class="hint" data-rename="${j.id}">이름 바꾸기</a></div></td>
+        <td class="cond">${jobConditions(j).map(esc).join('<br>')}</td>
+        <td class="num">${j.summary ? fmt(j.summary.n) : ''}</td><td class="num">${j.summary ? fmt(j.summary.nonpublic) : ''}</td>
+        <td>${j.status === 'done' ? stageCell(j, '심의서(최종)') : `${STATUS[j.status] || j.status}${j.error ? `<div class="hint">${esc(j.error)}</div>` : ''}`}</td>
+        <td><div class="row">${j.status !== 'failed' ? `<button class="btn ghost small" data-open="${j.id}">열기</button>` : ''}
+        ${j.status === 'done' ? `<button class="btn ghost small" data-std="${j.id}">기준서 작성</button>` : ''}
+        ${j.status === 'done' || j.status === 'failed' ? `<button class="btn ghost small" data-del="${j.id}">삭제</button>` : ''}</div></td></tr>`).join('')}</tbody></table></div>`
+      : '<p class="hint">아직 작업이 없습니다.</p>';
+  } catch (err) { $('#historyList').innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+}
+$('#historyList').addEventListener('click', async e => {
+  const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]'), n = e.target.closest('[data-rename]'), sg = e.target.closest('[data-stage]');
+  const st = e.target.closest('[data-std]');
+  if (o) watchJob(o.dataset.open);
+  // The next-step button of a row: open the job and do that step there (the 심의서(최종) download opens its check first).
+  if (sg) {
+    const id = sg.dataset.job, act = sg.dataset.stage;
+    if (act === 'download') { openReviewDownload(id); return; }
+    await watchJob(id);
+    if (!jobState || jobState.job.id !== id) return;
+    if (act === 'types') openTypes(); else if (act === 'todo') showRows('todo'); else if (act === 'result') openJobResult(); else if (act === 'compare') openCompare();
+  }
+  // The same as 기준서 작성 on the job screen: open the job, then its 기준서 (edit there, then 기준서 받기).
+  if (st) { await watchJob(st.dataset.std); if (jobState && jobState.job.id === st.dataset.std) openStandard(); }
+  if (d && confirm('이 작업의 업로드 파일과 판정·확인 결과를 삭제할까요? 되돌릴 수 없습니다.')) {
+    try { await api(`/jobs/${d.dataset.del}`, {method: 'DELETE'}); loadHistory(); } catch (err) { alert(err.message); }
+  }
+  if (n) {
+    e.preventDefault();
+    try {
+      const name = prompt('작업 이름', jobTitle(await api(`/jobs/${n.dataset.rename}`)));
+      if (name === null || !name.trim()) return;
+      await api(`/jobs/${n.dataset.rename}`, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: name.trim()})});
+      loadHistory();
+    } catch (err) { alert(err.message); }
+  }
+});
+
+// ---------- case store ----------
+async function loadCases() {
+  try {
+    const c = await api('/cases');
+    $('#caseYears').innerHTML = c.years.length ? `<div class="tablewrap"><table><thead><tr><th>재분류 연도</th><th>기록</th><th>공개</th><th>부분공개</th><th>비공개</th><th>보여 주는 평가연도</th></tr></thead><tbody>${
+      c.years.map(y => `<tr><td>${y.year}</td><td class="num">${fmt(y.n)}</td>${FINAL.slice().reverse().map(d => `<td class="num">${fmt(y.labels[d] || 0)}</td>`).join('')}<td>${y.year + 1}년부터</td></tr>`).join('')}</tbody></table></div>`
+      : '<p class="hint">아직 기록이 없습니다. 아래에서 최종 심의서를 등록해 주세요.</p>';
+    // Where each source came from: a job's 심의 결과 올리기 (opens that job), the research import, or this tab.
+    $('#caseSources').innerHTML =
+      (c.sources.length ? `<div class="tablewrap"><table><thead><tr><th>출처</th><th>올린 곳</th><th>연도</th><th>건수</th><th>등록·갱신</th><th></th></tr></thead><tbody>${
+      c.sources.map((x, i) => `<tr><td>${esc(x.source)}</td><td>${x.job ? `<button type="button" class="linkbtn" data-jobopen="${x.job.id}">작업: ${esc(x.job.name)}</button>` : `<span class="hint">${x.research ? '처음 넣은 연구 자료' : '이 탭'}</span>`}</td><td>${x.year}</td><td class="num">${fmt(x.n)}</td><td>${esc(x.added)}</td><td><button class="btn ghost small" data-src="${i}">빼기</button></td></tr>`).join('')}</tbody></table></div>`
+      : '<p class="hint">등록된 출처가 없습니다.</p>');
+    $('#caseSources').querySelectorAll('[data-jobopen]').forEach(b => b.onclick = () => watchJob(b.dataset.jobopen));
+    $('#caseSources').querySelectorAll('[data-src]').forEach(b => b.onclick = async () => {
+      const x = c.sources[+b.dataset.src];
+      if (!confirm(`'${x.source}'의 ${x.year}년 기록 ${fmt(x.n)}건을 저장소에서 뺄까요? 다음 판정부터 비슷한 과거 기록에 나오지 않습니다.`)) return;
+      try { await api(`/cases?source=${encodeURIComponent(x.source)}&year=${x.year}`, {method: 'DELETE'}); loadCases(); loadInfo(); } catch (err) { alert(err.message); }
+    });
+  } catch (err) { $('#caseYears').innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+}
+// A final 심의서 is previewed first (dry run) and registered only after the user has seen what it adds.
+// The same drop zone as 원본 목록 올려 판정하기: drag the file in, or click to choose it.
+let caseGen = 0, caseYearTouched = false, caseChosen = null;
+const caseDrop = $('#caseDrop'), caseInput = $('#caseFile');
+caseDrop.onclick = () => caseInput.click();
+caseDrop.ondragover = e => { e.preventDefault(); caseDrop.classList.add('over'); };
+caseDrop.ondragleave = () => caseDrop.classList.remove('over');
+caseDrop.ondrop = e => { e.preventDefault(); caseDrop.classList.remove('over'); pickCase(e.dataTransfer.files[0]); };
+caseInput.onchange = () => pickCase(caseInput.files[0]);
+function pickCase(f) {
+  if (!f) return;
+  caseInput.value = '';  // picking the same file again must fire change
+  caseChosen = f;
+  caseYearTouched = false;
+  $('#caseFileName').textContent = `${f.name} (${(f.size / 1024).toFixed(0)} KB)`;
+  previewCases();
+}
+function clearCase() {
+  caseChosen = null;
+  $('#caseFileName').textContent = '선택한 파일 없음';
+}
+$('#caseYear').addEventListener('input', () => { caseYearTouched = true; });
+$('#caseYear').addEventListener('change', () => previewCases());
+$('#casePreviewBtn').onclick = () => previewCases();
+async function casePost(dryRun, force) {
+  const fd = new FormData();
+  fd.append('file', caseChosen); fd.append('year', $('#caseYear').value); fd.append('dry_run', dryRun); fd.append('force', !!force);
+  return api('/cases/import', {method: 'POST', body: fd});
+}
+async function previewCases() {
+  const f = caseChosen;
+  if (!f) { $('#caseMsg').innerHTML = ''; return; }
+  if (!/\.(xls|xlsx|xlsm|csv)$/i.test(f.name)) { showErr('#caseMsg', '엑셀(.xls·.xlsx) 또는 CSV 파일을 골라 주세요.'); return; }
+  const gen = ++caseGen;
+  $('#caseMsg').innerHTML = '<div class="ok">파일을 읽는 중…</div>';
+  try {
+    let r = await casePost(true);
+    // The file's own title says its year; use it unless the user typed a year themselves.
+    if (r.title_year && r.title_year !== r.year && !caseYearTouched && r.title_year <= INFO.default_year) { $('#caseYear').value = r.title_year; r = await casePost(true); r.autoYear = true; }
+    if (gen !== caseGen) return;
+    drawCasePreview(r);
+  } catch (err) { if (gen === caseGen) showErr('#caseMsg', err); }
+}
+function drawCasePreview(r) {
+  const mismatch = r.title_year && r.title_year !== r.year;
+  const labels = FINAL.filter(d => r.labels[d]).map(d => `${d} ${fmt(r.labels[d])}`).join(' · ');
+  $('#caseMsg').innerHTML = `<div class="ok"><b>${r.year}년 기록 ${fmt(r.found)}건</b>을 등록합니다 (${esc(labels)})${r.autoYear ? ` · <span style="color:var(--accent)">파일 제목에서 ${r.year}년을 읽어 넣었습니다</span>` : ''}
+      <ul class="hint" style="margin:6px 0 0"><li>읽은 기록 ${fmt(r.n)}건${r.blank ? ` · 공개여부가 빈 ${fmt(r.blank)}건은 건너뜁니다` : ''}</li>
+        ${r.existing ? `<li>이미 저장소에 있는 ${fmt(r.existing)}건은 늘어나지 않고 이번 값으로 바뀝니다.</li>` : ''}
+        ${r.same ? `<li style="color:var(--warn)">이 연도에 이미 들어 있는 같은 기록 ${fmt(r.same)}건은 이번 파일 것으로 바뀝니다${r.other_sources.length ? ` (지금 출처: ${r.other_sources.map(esc).join(', ')})` : ''}.</li>` : ''}
+        <li>${r.year + 1}년 이후 평가연도를 판정할 때부터 비슷한 과거 기록으로 보여 줍니다.</li></ul></div>
+    ${r.unknown.length ? `<div class="warnbox">알아볼 수 없는 공개여부 표기라 건너뛰는 행: ${r.unknown.map(([v, n]) => `'${esc(v)}' ${fmt(n)}건`).join(', ')}</div>` : ''}
+    ${mismatch ? `<div class="err">파일 제목은 <b>${r.title_year}년</b>인데 재분류 연도를 <b>${r.year}년</b>으로 넣었습니다.
+      <label style="display:block;margin-top:6px"><input type="checkbox" id="caseForce" style="width:auto"> 연도가 다르다는 것을 확인했고 ${r.year}년으로 등록합니다</label></div>` : ''}
+    <div class="row" style="margin-top:10px"><button class="btn" id="caseBtn" ${mismatch || !r.found ? 'disabled' : ''}>${r.year}년 기록 ${fmt(r.found)}건 등록</button><button class="btn ghost" id="caseCancel">취소</button></div>`;
+  if (mismatch) $('#caseForce').onchange = e => { $('#caseBtn').disabled = !e.target.checked; };
+  $('#caseCancel').onclick = () => { clearCase(); $('#caseMsg').innerHTML = ''; };
+  $('#caseBtn').onclick = async () => {
+    const btn = $('#caseBtn'); btn.disabled = true; btn.textContent = '등록 중… (의미 벡터 계산)';
+    try {
+      const done = await casePost(false, mismatch);
+      $('#caseMsg').innerHTML = `<div class="goodbox">${done.year}년 기록 ${fmt(done.written)}건을 등록했습니다.</div>`;
+      clearCase(); loadCases(); loadInfo();
+    } catch (err) { showErr('#caseMsg', err); btn.disabled = false; }
+  };
+}
+
+// ---------- criteria tab: view, versions, editing ----------
+let critTab = {vid: null, edit: null};
+const CDRAFT = 'disclosure-ai-criteria-draft';
+const saveCDraft = () => { try { localStorage.setItem(CDRAFT, JSON.stringify(critTab.edit)); } catch (e) {} };
+const dropCDraft = () => { try { localStorage.removeItem(CDRAFT); } catch (e) {} };
+function critChangesHtml(ch) {
+  const li = [];
+  ch.clauses_added.forEach(c => li.push(`<li>호 추가: <b>${esc(c.name)}</b></li>`));
+  ch.clauses_removed.forEach(c => li.push(`<li>호 삭제: <b>${esc(c.name)}</b></li>`));
+  ch.clauses_changed.forEach(c => li.push(`<li>호 고침: <b>${esc(c.name)}</b><ul>${Object.keys(c.fields).map(f => `<li>${esc(f)}: <s>${esc(c.fields[f][0]) || '(없음)'}</s> → ${esc(c.fields[f][1]) || '(없음)'}</li>`).join('')}</ul></li>`));
+  ch.added.forEach(x => li.push(`<li>세부항목 추가: <b>${esc(x.name)}</b></li>`));
+  ch.removed.forEach(x => li.push(`<li>세부항목 삭제: <b>${esc(x.name)}</b></li>`));
+  ch.changed.forEach(x => li.push(`<li>세부항목 고침: <b>${esc(x.name)}</b><ul>${Object.keys(x.fields).map(f => `<li>${esc(f)}: <s>${esc(x.fields[f][0]) || '(없음)'}</s> → ${esc(x.fields[f][1]) || '(없음)'}</li>`).join('')}</ul></li>`));
+  return li.length ? `<ul class="changes">${li.join('')}</ul>` : '<p class="hint">바뀐 내용이 없습니다.</p>';
+}
+const RULE_ITEMS = ['JBNU-9-1-6-1', 'JBNU-9-1-6-2', 'JBNU-9-1-6-3', 'JBNU-9-1-6-4', 'JBNU-9-1-6-5'];
+function renderCriteriaViewer(el, doc, opts = {}) {
+  const edit = opts.edit, orig = CRIT_CACHE['v-original'];
+  const origItem = id => orig && orig.items.find(x => x.id === id);
+  el.innerHTML = `<div class="pdoc"><b>${esc(doc.document.title)}</b> <span class="hint">${esc(doc.document.law || '')} · ${doc.version ? esc(critLabel(doc.version)) : '고치는 중'} · 호 ${doc.clauses.length}개 · 세부항목 ${doc.items.length}개</span>
+      ${doc.document.note ? `<div class="hint">${esc(doc.document.note)}</div>` : ''}</div>
+    <div class="filters"><input class="cq" placeholder="호·세부항목 원문 검색"></div><div class="clist"></div>`;
+  const draw = () => {
+    const q = el.querySelector('.cq').value.trim().toLowerCase();
+    const hit = t => !q || t.toLowerCase().includes(q);
+    el.querySelector('.clist').innerHTML = doc.clauses.map(c => {
+      const its = doc.items.filter(x => x.clause === c.id && (hit(x.text + ' ' + x.short + ' ' + x.exceptions.join(' ')) || hit(c.text + c.short)));
+      if (q && !its.length && !hit(c.text + ' ' + c.short)) return '';
+      return `<div class="ccard" id="c-${esc(c.id)}"><div class="row"><b>${c.code}호 ${esc(c.short)}</b><span class="hint">${esc(c.law_ref || '')}</span>
+          <span class="mk${c.model_code ? '' : ' mute'}">${c.model_code ? `AI ${c.model_code}호 점수 연결${c.model_code === 6 ? ' · 근거 후보 사용' : ''}` : 'AI 연결 없음'}</span>
+          ${edit ? `<span style="margin-left:auto" class="row"><button class="btn ghost small" data-cedit="${esc(c.id)}">고치기</button><button class="btn ghost small" data-iadd="${esc(c.id)}">+ 세부항목</button><button class="btn ghost small" data-cdel="${esc(c.id)}">삭제</button></span>` : ''}</div>
+        <blockquote class="src"><span class="lab">총칙 원문</span>${esc(c.text)}</blockquote>
+        ${c.checklist && c.checklist.length ? `<div class="hint" style="margin-top:6px">확인 사항: ${c.checklist.map(esc).join(' / ')}</div>` : ''}
+        <div class="items">${its.map(x => {
+          const o = origItem(x.id), rule = RULE_ITEMS.includes(x.id), changed = o && (o.text !== x.text || JSON.stringify(o.exceptions) !== JSON.stringify(x.exceptions));
+          return `<div class="icard${x.parent ? ' child' : ''}" id="i-${esc(x.id)}"><div class="row"><b>${esc(c.code)}-${esc(x.label)}</b> <span>${esc(x.short)}</span>
+            ${rule ? `<span class="mk ${changed ? 'warn' : 'good'}">${changed ? 'AI 규칙 있음 · 문구 바뀜' : 'AI 업무맥락 규칙 있음'}</span>` : ''}${x.excluded ? '<span class="mk mute">포괄 항목 · 후보로 쓰지 않음</span>' : ''}
+            ${edit ? `<span style="margin-left:auto" class="row"><button class="btn ghost small" data-iedit="${esc(x.id)}">고치기</button><button class="btn ghost small" data-idel="${esc(x.id)}">삭제</button></span>` : ''}</div>
+            <div>${esc(x.text)}</div>${x.exceptions.map(t => `<div class="hint">예외 · ${esc(t)}</div>`).join('')}</div>`;
+        }).join('')}</div></div>`;
+    }).join('') + (edit ? '<button class="btn ghost small" data-cadd="1">+ 호 추가</button>' : '') || '<p class="hint">검색 결과가 없습니다.</p>';
+  };
+  el.querySelector('.cq').addEventListener('input', draw);
+  el.onclick = e => {
+    if (!edit) return;
+    const b = e.target.closest('[data-cedit],[data-cdel],[data-cadd],[data-iedit],[data-idel],[data-iadd]');
+    if (!b) return;
+    if (b.dataset.cedit) edit.clause(b.dataset.cedit);
+    else if (b.dataset.cdel) edit.deleteClause(b.dataset.cdel);
+    else if (b.dataset.cadd) edit.clause(null);
+    else if (b.dataset.iedit) edit.item(b.dataset.iedit);
+    else if (b.dataset.idel) edit.deleteItem(b.dataset.idel);
+    else if (b.dataset.iadd) edit.item(null, b.dataset.iadd);
+  };
+  draw();
+}
+async function showCriteriaTab(vid) {
+  try {
+    await loadCritVersions(true);
+    await getCriteria('v-original');
+    critTab.vid = vid || critTab.vid || CRIT_CURRENT;
+    if (!CRIT_VERSIONS.some(v => v.id === critTab.vid)) critTab.vid = CRIT_CURRENT;
+    if (critTab.edit) return renderCriteriaEditor();
+    const doc = await getCriteria(critTab.vid), v = doc.version;
+    $('#criteriaTools').innerHTML = `<div class="row">
+        <label class="hint" for="cVersion">세부기준 판</label>
+        <select id="cVersion" style="width:auto">${CRIT_VERSIONS.map(x => `<option value="${x.id}"${x.id === v.id ? ' selected' : ''}>${esc(critLabel(x))} · ${esc(x.title)}${x.id === CRIT_CURRENT ? ' — 올해 판정에 쓰임' : ''}</option>`).join('')}</select>
+        <button class="btn small" id="cEditBtn">이 판을 바탕으로 고치기</button>
+        <a class="btn ghost small" href="${API}/criteria/${v.id}/download">JSON 내려받기</a>
+        <button class="btn ghost small" id="cImportBtn">JSON 파일로 새 판 만들기</button>
+        ${v.original ? '' : '<button class="btn ghost small" id="cDeleteBtn">이 판 지우기</button>'}
+      </div>
+      <div id="cImportForm" class="editbar hidden" style="margin-top:10px">
+        <div><b>JSON 파일로 새 판 만들기</b> <span class="hint">"JSON 내려받기"로 받은 파일(document · clauses · items)을 고쳐 올립니다. 가장 최근 판과 비교하며, 같은 id의 호·세부항목은 같은 항목으로 이어집니다.</span></div>
+        <div class="grid" style="margin-top:8px">
+          <div class="f w2"><label for="ciFile">JSON 파일</label><input id="ciFile" type="file" accept=".json,application/json"></div>
+          <div class="f"><label for="ciDate">시행일</label><input id="ciDate" type="date"></div>
+          <div class="f"><label for="ciAuthor">작성자</label><input id="ciAuthor" placeholder="이름"></div>
+          <div class="f w2"><label for="ciNote">사유</label><input id="ciNote" placeholder="예: 정보공개법 개정 반영"></div>
+        </div>
+        <div class="row" style="margin-top:8px"><button class="btn ghost small" id="ciDiff">바뀐 내용 보기</button><button class="btn small" id="ciSave">새 판으로 저장</button></div>
+        <div id="ciMsg"></div>
+      </div>
+      <div class="hint" style="margin-top:6px">작성: ${esc(v.author || '-')} · ${esc(v.created)}${v.base ? ` · 바탕: ${esc(v.base)}` : ''}${v.note ? ` · 사유: ${esc(v.note)}` : ''}</div>
+      ${v.changes ? `<details style="margin-top:6px"><summary class="hint">바탕 판에서 바뀐 내용</summary>${critChangesHtml(v.changes)}</details>` : ''}`;
+    $('#cVersion').onchange = e => showCriteriaTab(e.target.value);
+    $('#cEditBtn').onclick = () => startCriteriaEdit(doc);
+    $('#cImportBtn').onclick = () => {
+      $('#cImportForm').classList.toggle('hidden');
+      if (!$('#ciDate').value) $('#ciDate').value = `${new Date().getFullYear() + 1}-01-01`;
+      if (!$('#ciAuthor').value) $('#ciAuthor').value = getReviewer();
+    };
+    const importIt = async dry => {
+      const f = $('#ciFile').files[0];
+      if (!f) { showErr('#ciMsg', 'JSON 파일을 선택해 주세요.'); return; }
+      const fd = new FormData();
+      fd.append('file', f); fd.append('effective_date', $('#ciDate').value); fd.append('author', $('#ciAuthor').value); fd.append('note', $('#ciNote').value); fd.append('dry_run', dry ? 'true' : 'false');
+      try {
+        const r = await api('/criteria/import', {method: 'POST', body: fd});
+        if (dry) { $('#ciMsg').innerHTML = `<div class="ok">${esc(r.base)} 판과 비교:${critChangesHtml(r.changes)}</div>`; return; }
+        await showCriteriaTab(r.version.id); loadInfo();
+      } catch (err) { showErr('#ciMsg', err); }
+    };
+    $('#ciDiff').onclick = () => importIt(true);
+    $('#ciSave').onclick = () => { if (confirm(`${$('#ciDate').value} 시행 새 판으로 저장할까요?`)) importIt(false); };
+    if ($('#cDeleteBtn')) $('#cDeleteBtn').onclick = async () => {
+      if (!confirm(`'${critLabel(v)} · ${v.title}' 판을 지울까요? 이 판으로 판정한 작업은 결과에 판 이름만 남습니다.`)) return;
+      try { await api(`/criteria/${v.id}`, {method: 'DELETE'}); critTab.vid = null; showCriteriaTab(); } catch (err) { alert(err.message); }
+    };
+    renderCriteriaViewer($('#criteriaView'), doc);
+  } catch (err) { $('#criteriaView').innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+}
+function startCriteriaEdit(doc) {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(CDRAFT) || 'null'); } catch (e) {}
+  if (saved && saved.base === doc.version.id && confirm('이 판을 고치던 내용이 저장되어 있습니다. 이어서 고칠까요? (취소를 누르면 처음부터)')) critTab.edit = saved;
+  else {
+    const year = new Date().getFullYear() + 1;
+    critTab.edit = {base: doc.version.id, seq: 0, title: doc.document.title, effective_date: `${year}-01-01`, note: '', law: doc.document.law || '',
+      clauses: JSON.parse(JSON.stringify(doc.clauses)), items: JSON.parse(JSON.stringify(doc.items))};
+  }
+  saveCDraft();
+  renderCriteriaEditor();
+}
+function renderCriteriaEditor() {
+  const e = critTab.edit, base = CRIT_VERSIONS.find(v => v.id === e.base);
+  $('#criteriaTools').innerHTML = `<div class="editbar">
+      <div><b>세부기준 고치는 중</b> <span class="hint">바탕: ${esc(base ? critLabel(base) + ' · ' + base.title : e.base)} · 고친 내용은 이 브라우저에 임시 저장되고, "새 판으로 저장"을 눌러야 적용됩니다.</span></div>
+      <div class="grid" style="margin-top:8px">
+        <div class="f w2"><label for="ceTitle">새 판 제목</label><input id="ceTitle"></div>
+        <div class="f"><label for="ceDate">시행일</label><input id="ceDate" type="date"></div>
+        <div class="f"><label for="ceAuthor">작성자</label><input id="ceAuthor" placeholder="이름"></div>
+        <div class="f w2"><label for="ceNote">고친 사유</label><input id="ceNote" placeholder="예: 정보공개법 제9조 개정 반영"></div>
+        <div class="f w6"><label for="ceLaw">근거 법령 표기</label><input id="ceLaw"></div>
+      </div>
+      <div class="row" style="margin-top:8px"><button class="btn ghost small" id="ceDiff">바뀐 내용 보기</button><button class="btn small" id="ceSave">새 판으로 저장</button><button class="btn ghost small" id="ceCancel">고치기 그만두기</button></div>
+      <div id="ceMsg"></div>
+    </div>`;
+  $('#ceTitle').value = e.title; $('#ceDate').value = e.effective_date; $('#ceNote').value = e.note || ''; $('#ceLaw').value = e.law || ''; $('#ceAuthor').value = getReviewer();
+  ['#ceTitle', '#ceDate', '#ceNote', '#ceLaw'].forEach(id => $(id).addEventListener('input', () => { e.title = $('#ceTitle').value; e.effective_date = $('#ceDate').value; e.note = $('#ceNote').value; e.law = $('#ceLaw').value; saveCDraft(); }));
+  const body = () => ({base: e.base, title: $('#ceTitle').value, effective_date: $('#ceDate').value, author: $('#ceAuthor').value, note: $('#ceNote').value, law: $('#ceLaw').value,
+    clauses: e.clauses.map(c => Object.assign({}, c, {id: c.id && c.id.startsWith('new-') ? null : c.id})),
+    items: e.items.map(x => Object.assign({}, x, {id: x.id && x.id.startsWith('new-') ? null : x.id}))});
+  $('#ceDiff').onclick = async () => {
+    try { const r = await api('/criteria?dry_run=true', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body())}); $('#ceMsg').innerHTML = `<div class="ok">${critChangesHtml(r.changes)}</div>`; }
+    catch (err) { showErr('#ceMsg', err); }
+  };
+  $('#ceSave').onclick = async () => {
+    if (!confirm(`${$('#ceDate').value} 시행 새 판으로 저장할까요? 평가연도 ${$('#ceDate').value.slice(0, 4)}년 이후 판정부터 이 판이 쓰입니다.`)) return;
+    try {
+      const r = await api('/criteria', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body())});
+      critTab.edit = null; dropCDraft(); await showCriteriaTab(r.version.id); loadInfo();
+    } catch (err) { showErr('#ceMsg', err); }
+  };
+  $('#ceCancel').onclick = () => { if (!confirm('고치던 내용을 버리고 그만둘까요?')) return; critTab.edit = null; dropCDraft(); showCriteriaTab(); };
+  drawCriteriaEditor();
+}
+function drawCriteriaEditor() {
+  const e = critTab.edit, y = window.scrollY;
+  renderCriteriaViewer($('#criteriaView'), {document: {title: e.title, law: e.law}, clauses: [...e.clauses].sort((a, b) => a.code - b.code), items: e.items}, {edit: {
+    clause: id => editClause(id),
+    item: (id, clauseId) => editItem(id, clauseId),
+    deleteClause: id => { const c = e.clauses.find(x => x.id === id); const n = e.items.filter(x => x.clause === id).length;
+      if (c && confirm(`${c.code}호 ${c.short}와 그 세부항목 ${n}개를 삭제할까요?`)) { e.clauses = e.clauses.filter(x => x.id !== id); e.items = e.items.filter(x => x.clause !== id); saveCDraft(); drawCriteriaEditor(); } },
+    deleteItem: id => { const x = e.items.find(t => t.id === id); if (x && confirm(`세부항목 ${x.label} ${x.short}을 삭제할까요?${RULE_ITEMS.includes(id) ? '\nAI 업무맥락 규칙이 있는 항목이라, 삭제하면 이 판에서는 그 후보가 나오지 않습니다.' : ''}`)) { e.items = e.items.filter(t => t.id !== id); saveCDraft(); drawCriteriaEditor(); } },
+  }});
+  window.scrollTo(0, y);
+}
+function editClause(id) {
+  const e = critTab.edit, c = id ? e.clauses.find(x => x.id === id) : {id: `new-${++e.seq}`, code: Math.max(0, ...e.clauses.map(x => x.code)) + 1, model_code: null, law_ref: '', short: '', text: '', checklist: []};
+  $('#dlgTitle').textContent = id ? `호 고치기: ${c.code}호 ${c.short}` : '호 추가';
+  $('#dlgBody').innerHTML = `<form id="clauseForm" class="grid">
+      <div class="f"><label for="kCode">호 번호</label><input id="kCode" type="number" min="1" max="30" required></div>
+      <div class="f w2"><label for="kRef">조항 표기</label><input id="kRef" placeholder="(제9조제1항6호)"></div>
+      <div class="f w3" style="grid-column:span 3"><label for="kShort">짧은 이름</label><input id="kShort" required></div>
+      <div class="f w6"><label for="kModel">AI 호 점수 연결 <span class="hint">AI는 예전 번호(1~8호)로 배웠습니다. 호 번호가 바뀌면 예전 번호를 연결하세요. 지금 근거 후보는 6호 점수만 씁니다.</span></label>
+        <select id="kModel"><option value="">연결 없음</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}">예전 ${n}호 점수</option>`).join('')}</select></div>
+      <div class="f w6"><label for="kText">총칙 원문</label><textarea id="kText" rows="4" required></textarea></div>
+      <div class="f w6"><label for="kCheck">전문가 확인 사항 (한 줄에 하나)</label><textarea id="kCheck" rows="3"></textarea></div>
+      <div class="f w6"><div class="row"><button class="btn">적용</button><button type="button" class="btn ghost" onclick="dlg.close()">취소</button></div></div>
+    </form>`;
+  $('#kCode').value = c.code; $('#kRef').value = c.law_ref || ''; $('#kShort').value = c.short || ''; $('#kModel').value = c.model_code || ''; $('#kText').value = c.text || ''; $('#kCheck').value = (c.checklist || []).join('\n');
+  $('#clauseForm').onsubmit = ev => {
+    ev.preventDefault();
+    const code = +$('#kCode').value, mc = $('#kModel').value ? +$('#kModel').value : null;
+    if (e.clauses.some(x => x !== c && x.code === code)) { alert(`${code}호가 이미 있습니다.`); return; }
+    if (mc && e.clauses.some(x => x !== c && x.model_code === mc)) { alert(`예전 ${mc}호 점수는 이미 다른 호에 연결되어 있습니다.`); return; }
+    Object.assign(c, {code, law_ref: $('#kRef').value.trim(), short: $('#kShort').value.trim(), model_code: mc, text: $('#kText').value.trim(),
+      checklist: $('#kCheck').value.split('\n').map(x => x.trim()).filter(Boolean)});
+    if (!id) e.clauses.push(c);
+    saveCDraft(); $('#dlg').close(); drawCriteriaEditor();
+  };
+  $('#dlg').showModal();
+}
+function editItem(id, clauseId) {
+  const e = critTab.edit, x = id ? e.items.find(t => t.id === id) : {id: `new-${++e.seq}`, clause: clauseId, label: String(e.items.filter(t => t.clause === clauseId && !t.parent).length + 1), parent: null, short: '', text: '', exceptions: [], checklist: [], excluded: false};
+  $('#dlgTitle').textContent = id ? `세부항목 고치기: ${x.label} ${x.short}` : '세부항목 추가';
+  $('#dlgBody').innerHTML = `<form id="itemForm" class="grid">
+      <div class="f w2"><label for="tClause">속한 호</label><select id="tClause">${[...e.clauses].sort((a, b) => a.code - b.code).map(c => `<option value="${esc(c.id)}">${c.code}호 ${esc(c.short)}</option>`).join('')}</select></div>
+      <div class="f"><label for="tLabel">번호</label><input id="tLabel" required placeholder="3 또는 1-가"></div>
+      <div class="f w3" style="grid-column:span 3"><label for="tShort">짧은 이름</label><input id="tShort"></div>
+      <div class="f w6"><label for="tText">원문</label><textarea id="tText" rows="4" required></textarea></div>
+      <div class="f w6"><label for="tExc">예외 ("다만 …", 한 줄에 하나)</label><textarea id="tExc" rows="2"></textarea></div>
+      <div class="f w6"><label for="tCheck">전문가 확인 사항 (한 줄에 하나)</label><textarea id="tCheck" rows="2"></textarea></div>
+      ${RULE_ITEMS.includes(x.id) ? '<div class="f w6"><div class="pwarn">이 항목은 AI 업무맥락 규칙과 이어져 있습니다. 문구를 고치면 후보에 "문구가 바뀜, 원문을 직접 확인" 표시가 붙습니다.</div></div>' : ''}
+      <div class="f w6"><div class="row"><button class="btn">적용</button><button type="button" class="btn ghost" onclick="dlg.close()">취소</button></div></div>
+    </form>`;
+  $('#tClause').value = x.clause; $('#tLabel').value = x.label; $('#tShort').value = x.short || ''; $('#tText').value = x.text || '';
+  $('#tExc').value = (x.exceptions || []).join('\n'); $('#tCheck').value = (x.checklist || []).join('\n');
+  $('#itemForm').onsubmit = ev => {
+    ev.preventDefault();
+    Object.assign(x, {clause: $('#tClause').value, label: $('#tLabel').value.trim(), short: $('#tShort').value.trim(), text: $('#tText').value.trim(),
+      exceptions: $('#tExc').value.split('\n').map(t => t.trim()).filter(Boolean), checklist: $('#tCheck').value.split('\n').map(t => t.trim()).filter(Boolean)});
+    if (!id) e.items.push(x);
+    saveCDraft(); $('#dlg').close(); drawCriteriaEditor();
+  };
+  $('#dlg').showModal();
+}
+
+// ---------- 사용 안내 (common.js initGuide) ----------
+const GUIDE = initGuide('g-start');
+
+// ---------- init ----------
+async function loadInfo() {
+  INFO = await api('/info');
+  $('#formRuleRows').innerHTML = INFO.form_rules.map(([name, req, ex, use, out]) => `<tr><td><b>${esc(name)}</b></td><td class="${req === '필수' ? 'req' : 'hint'}">${esc(req)}</td><td>${esc(ex)}</td><td class="hint">${esc(use)}</td><td class="hint">${esc(out)}</td></tr>`).join('');
+  // The header badge only speaks when something is wrong (models still loading, or not usable).
+  const badge = $('#modelBadge');
+  badge.textContent = INFO.ready ? '' : `⚠ 판정 불가 · ${INFO.problem || '모델 준비 중'}`;
+  badge.classList.toggle('hidden', INFO.ready);
+  if (!INFO.ready && INFO.problem && /준비하고/.test(INFO.problem)) setTimeout(() => loadInfo().then(updatePlan), 4000);
+  if (checked) drawInspection();
+}
+// 연습용 샘플 (made on the server by scripts/disclosure_make_samples.py; behind the login, not in git).
+async function loadSamples() {
+  try {
+    const s = await api('/samples');
+    const has = n => s.files.includes(n), about = s.about || {};
+    document.querySelectorAll('[data-sample]').forEach(el => { const v = about[el.dataset.sample]; if (v != null) el.textContent = el.dataset.sample.endsWith('year') ? v : fmt(v); });
+    if (has('sample_original_60.xlsx')) {
+      $('#sampleLink').textContent = `연습용 샘플 ${fmt(about.rows || 62)}건`;
+      $('#sampleLink').title = `${about.production_year || ''}년 생산 기록으로 만든 원본 목록입니다. 평가연도 ${about.year || ''}로 판정해 보세요.`;
+      $('#sampleLink').classList.remove('hidden');
+      $('#gSampleOn').classList.remove('hidden');
+      $('#gSampleOff').classList.add('hidden');
+    }
+    $('#gSampleOn2').classList.toggle('hidden', !has('sample_final_60.xlsx'));
+  } catch (e) {}
+}
+(async () => {
+  loadSamples();
+  try {
+    await loadInfo();
+    $('#b-year').value = $('#caseYear').value = INFO.default_year;
+    fillCriteriaChoices();
+  } catch (err) { $('#modelBadge').textContent = '서버 연결 실패: ' + err.message; $('#modelBadge').classList.remove('hidden'); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>로그인 · AI와 규칙기반 기록물의 기록물 평가 자동화 구현</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--ink:#1d2430;--muted:#5d6878;--line:#dde2ea;--accent:#2f5d8a;--accent-ink:#fff;--bad:#a12a2a;--bad-bg:#fbe7e7}
+@media (prefers-color-scheme:dark){:root{--bg:#14181e;--panel:#1c222b;--ink:#e6e9ee;--muted:#9aa4b2;--line:#2e3743;--accent:#6aa0d8;--accent-ink:#0f1620;--bad:#f09090;--bad-bg:#3a1f22}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg);color:var(--ink);
+  font:15px/1.55 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+form{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:28px 24px}
+h1{font-size:19px;margin:0 0 4px}
+p{color:var(--muted);font-size:13px;margin:0 0 20px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+button{margin-top:14px;width:100%;font:inherit;font-weight:700;border-radius:8px;padding:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.err{background:var(--bad-bg);color:var(--bad);border-radius:8px;padding:9px 12px;margin-bottom:14px;font-size:13.5px}
+</style>
+</head>
+<body>
+<form method="post" action="/login">
+  <h1>AI와 규칙기반 기록물의 기록물 평가 자동화 구현</h1>
+  <p>허가된 사용자만 들어갈 수 있습니다.</p>
+  {{error}}
+  <label for="password">비밀번호</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+  <input type="hidden" name="next" value="{{next}}">
+  <button>들어가기</button>
+</form>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "version": "web-app-1",
+  "note": "Department defaults added for the web service (2026-11-02). They boost one policy item when no more specific rule matches; applicability 'department_default' is weaker than the original semantic_rules_v5.",
+  "rules": [
+    {
+      "id": "research_office_default",
+      "priority": 10,
+      "department_regex": "산학협력단|연구지원실|연구지원과",
+      "title_regex": "^(?!.*(?:지출|회계|증빙|증거|급여|수당|계약|협약|인건비|경비|결의|세금|카드|정산|예산|물품|자산|채용|인사|근무|출장)).*",
+      "task_names": ["연구과제관리"],
+      "applicability": "department_default",
+      "condition": "산학협력단 연구지원 부서의 연구과제 파일은 연구과제관리(국가연구개발사업 등 연구과제 관리)를 우선 검토한다."
+    }
+  ]
+}
